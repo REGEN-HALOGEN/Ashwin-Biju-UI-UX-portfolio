@@ -1,0 +1,353 @@
+/* The player can change the viewport without changing the browser window. */
+.orbit-app {
+  --or-ink:#191a30;
+  --or-muted:#616477;
+  --or-purple:#5638da;
+  --or-tint:#efecff;
+  --or-line:#e4e5ed;
+  --or-canvas:#f6f7fb;
+  position:relative;
+  isolation:isolate;
+  container:orbit / inline-size;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  color-scheme:light;
+  text-align:left;
+  background:var(--or-canvas);
+  color:var(--or-ink);
+  font:500 14px/1.45 Manrope,Arial,sans-serif;
+  letter-spacing:-.012em;
+  font-variant-numeric:tabular-nums;
+}
+.orbit-app * { box-sizing:border-box }
+.orbit-app :is(input,select,button) { font:inherit; color:inherit; letter-spacing:inherit }
+.orbit-app button { background:none; border:0; padding:0; cursor:pointer; transition:background .18s, color .18s, transform .18s }
+.orbit-app button:active { transform:scale(.975) }
+.orbit-app button:focus-visible,.orbit-app :is(input,select):focus-visible,.orbit-app .or-dates:focus-within { outline:2px solid #7454f2; outline-offset:2px }
+.orbit-app svg { width:1.22em; height:1.22em; stroke-width:1.75; flex-shrink:0 }
+.orbit-app h3,.orbit-app h4,.orbit-app p { margin:0; padding:0 }
+.orbit-app h3 { font-size:clamp(16px,1.5cqw,20px); font-weight:780; letter-spacing:-.036em; line-height:1.32 }
+.orbit-app :is(b,strong) { font-weight:780 }
+.orbit-app input,.orbit-app select,.orbit-app .or-dates,.orbit-app .or-small {
+  background:#fff;
+  border:1px solid #dedfe8;
+  border-radius:10px;
+  min-height:40px;
+  padding:8px 12px;
+  min-width:0;
+  max-width:100%;
+}
+.orbit-app select { cursor:pointer }
+.orbit-app :is(.or-surface,.or-shade) {
+  --pad:clamp(16px,4.5cqw,58px);
+  --gap:clamp(14px,1.6cqw,22px);
+  --card:clamp(16px,2cqw,26px);
+  font-size:clamp(13px,1.08cqw,15px);
+}
+.orbit-app .or-surface {
+  display:grid;
+  height:100%;
+  grid-template:"logo nav tools" clamp(58px,5.9cqw,76px) "content content content" minmax(0,1fr) / 1fr auto 1fr;
+  align-items:center;
+  background:white;
+}
+.orbit-app :is(.or-logo,.or-tabs,.or-tools,.or-inline,.or-title,.or-link,.or-page-title,.or-primary,.or-small,.or-dates,.or-bottom,.or-bank,.or-merchant,.or-detail),.orbit-app .or-wallets button {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.orbit-app :is(.or-title,.or-bottom,.or-detail) { justify-content:space-between }
+.orbit-app .or-title { flex-wrap:wrap }
+.orbit-app .or-logo { grid-area:logo; justify-self:start; font-size:clamp(22px,2cqw,27px); margin-left:var(--pad); letter-spacing:-.055em; font-weight:800 }
+.orbit-app .or-logo svg { width:1.36em; height:1.36em; color:#6643ee }
+.orbit-app .or-tabs { grid-area:nav; gap:clamp(1px,.65cqw,9px); color:#54576d; font-weight:730; font-size:clamp(12px,1cqw,14px) }
+.orbit-app .or-tabs button,.orbit-app .or-tools button { display:flex; align-items:center; justify-content:center; border-radius:40px; min-height:38px; padding:8px clamp(9px,1.25cqw,17px); gap:7px }
+.orbit-app .or-tabs button[aria-current] { color:#5034d4; background:var(--or-tint) }
+.orbit-app .or-tools { grid-area:tools; justify-content:flex-end; margin-right:var(--pad); gap:8px }
+.orbit-app .or-tools button,.orbit-app .or-sheet .or-title button { position:relative; border:1px solid var(--or-line); width:38px; height:38px; padding:0; font-size:15px }
+.orbit-app .or-tools button:last-child { background:#e3dcff; font-size:13px; font-weight:800; margin-left:5px; color:#332477 }
+.orbit-app .or-unread:after { content:''; position:absolute; width:6px; height:6px; border-radius:50%; background:#6243eb; border:2px solid #fff; right:7px; top:7px }
+.orbit-app .or-scroll {
+  background:var(--or-canvas);
+  grid-area:content;
+  align-self:stretch;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#c7c9d7 transparent;
+  border-top:1px solid var(--or-line);
+  min-width:0;
+  min-height:0;
+}
+.orbit-app .or-content { padding:clamp(21px,2.35cqw,32px) var(--pad) 24px; max-width:1470px; margin:auto }
+.orbit-app .or-page-title { margin-bottom:clamp(16px,1.7cqw,22px) }
+.orbit-app .or-page-title h3 { margin-right:auto; font-size:clamp(26px,2.9cqw,40px); letter-spacing:-.055em; outline:none }
+.orbit-app .or-dates { position:relative; font-weight:740; cursor:pointer; gap:7px; padding-inline:14px }
+.orbit-app .or-dates select { position:absolute; inset:0; opacity:0; width:100%; height:100% }
+.orbit-app .or-dates span:nth-of-type(2) { display:none }
+.orbit-app .or-dates svg:last-of-type { width:1em }
+.orbit-app .or-primary { padding:10px 16px; border-radius:11px; justify-content:center; color:white; background:var(--or-ink); font-weight:730; min-height:40px }
+.orbit-app .or-grid { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:var(--gap) }
+.orbit-app .or-card { min-width:0; border:1px solid var(--or-line); padding:var(--card); border-radius:clamp(18px,1.85cqw,24px); background:white; box-shadow:0 2px 10px #22254b02 }
+.orbit-app .or-bottom { margin-top:22px; font-size:12px; color:var(--or-muted); flex-wrap:wrap }
+.orbit-app .or-link { color:var(--or-purple); font-size:clamp(12px,1cqw,14px); min-height:32px; font-weight:760 }
+.orbit-app .or-small,.orbit-app .or-flow select { min-height:30px; border-radius:9px; font-size:clamp(12px,.95cqw,14px); gap:5px; padding:5px 9px }
+.orbit-app .or-balance {
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:calc(var(--card) + 1px);
+  background:linear-gradient(125deg,#eeeaff 0,#dcd5ff 50%,#aa9aff);
+  border-color:#d8cff8;
+  min-height:clamp(246px,24cqw,320px);
+}
+/* Isolate the original sculptural artwork from the supplied dashboard. */
+.orbit-app .or-balance:before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  right:0;
+  top:0;
+  width:58%;
+  aspect-ratio:338/200;
+  background:url(overview.webp) 32.85% 22.15% / 372.78% auto;
+  mask-image:linear-gradient(90deg,transparent,#000 20%),linear-gradient(to top,transparent,#000 17%);
+  mask-composite:intersect;
+  transform-origin:right top;
+  animation:or-breathe 7s ease-in-out infinite alternate;
+}
+.orbit-app .or-balance>.or-inline:first-child { font-weight:780; font-size:1.07em }
+.orbit-app [data-action="privacy"] { width:30px; height:28px; display:grid; place-items:center; border-radius:7px; color:#434065 }
+.orbit-app .or-total { display:block; font-size:clamp(29px,3.7cqw,49px); line-height:1.12; letter-spacing:-.06em; margin:10px 0 15px; overflow-wrap:anywhere }
+.orbit-app .or-growth { color:#484763; font-size:12px; margin-bottom:26px }
+.orbit-app .or-growth strong { display:flex; align-items:center; color:#086747; background:#d8faee; gap:3px; border-radius:9px; padding:4px 8px }
+.orbit-app .or-growth .or-negative { color:#a43223; background:#ffe6d9 }
+.orbit-app .or-growth .or-negative svg { scale:1 -1 }
+.orbit-app .or-wallets { margin-top:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.orbit-app .or-wallets button {
+  background:linear-gradient(130deg,#ffffffb8,#ffffff57);
+  backdrop-filter:blur(18px);
+  border:1px solid #ffffff99;
+  border-radius:16px;
+  text-align:left;
+  padding:clamp(10px,1.25cqw,17px);
+  font-size:clamp(11px,.95cqw,13px);
+  color:#464563;
+  overflow-wrap:anywhere;
+}
+.orbit-app .or-wallets b { display:block; font-size:clamp(14px,1.27cqw,17px); color:var(--or-ink); letter-spacing:-.03em }
+.orbit-app .or-bank { flex-shrink:0; justify-content:center; color:var(--or-purple); width:36px; height:36px; border-radius:10px; background:white; font-size:17px }
+.orbit-app .or-flow { display:flex; flex-direction:column }
+.orbit-app .or-stats { display:flex; color:var(--or-muted); font-size:clamp(12px,.97cqw,14px); gap:clamp(16px,2.2cqw,32px); margin:15px 0 12px }
+.orbit-app .or-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--dot); margin-right:7px; flex-shrink:0 }
+.orbit-app .or-stats b { display:block; font-size:clamp(17px,1.6cqw,22px); color:var(--or-ink); letter-spacing:-.03em; margin-top:2px; overflow-wrap:anywhere }
+.orbit-app .or-graph { display:flex; flex:auto; min-height:102px; color:var(--or-muted); font-size:11px; margin:0 15px 25px 0 }
+.orbit-app .or-y { display:flex; flex-direction:column; justify-content:space-between; margin:-8px 13px -8px 0 }
+.orbit-app .or-plot { flex:1; position:relative; background:repeating-linear-gradient(to bottom,#ebebf1 0 1px,transparent 1px 25%); border-bottom:1px solid #ebebf1 }
+.orbit-app .or-plot>svg { position:absolute; width:100%; height:100%; stroke:none; overflow:visible }
+.orbit-app .or-line { stroke-dasharray:1; animation:or-draw .95s cubic-bezier(.16,.7,.2,1) }
+.orbit-app .or-plot button { position:absolute; top:0; bottom:-24px; left:var(--point); translate:-50% 0; width:32px; text-align:center; outline-offset:0 }
+.orbit-app .or-plot button span { position:absolute; bottom:0; inset-inline:0 }
+.orbit-app .or-plot button:is([aria-pressed=true],:hover,:focus-visible) { color:var(--or-purple); font-weight:760 }
+.orbit-app .or-plot button:is([aria-pressed=true],:hover,:focus-visible):before,
+.orbit-app .or-plot button:is([aria-pressed=true],:hover,:focus-visible):after {
+  content:''; position:absolute; left:50%; translate:-50% -50%; top:calc(var(--a) * (100% - 24px)); background:#6444ec; width:7px; height:7px; border:2px solid white; border-radius:50%;
+}
+.orbit-app .or-plot button:is([aria-pressed=true],:hover,:focus-visible):after { background:#f88a55; top:calc(var(--b) * (100% - 24px)) }
+.orbit-app .or-recent { padding-block:calc(var(--card) - 3px) calc(var(--card) - 6px) }
+.orbit-app .or-recent .or-title { margin-bottom:7px }
+.orbit-app .or-row {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(80px,auto);
+  gap:clamp(9px,1cqw,14px);
+  min-height:clamp(58px,5.3cqw,70px);
+  align-items:center;
+  width:100%;
+  text-align:left;
+  padding:8px 0;
+  overflow-wrap:anywhere;
+}
+.orbit-app .or-row+.or-row { border-top:1px solid #efeff4 }
+.orbit-app .or-merchant { width:clamp(34px,3cqw,42px); height:auto; aspect-ratio:1; justify-content:center; border-radius:50%; color:white; font-size:15px; font-weight:800 }
+.orbit-app .or-row small,.orbit-app .or-category { display:block; color:var(--or-muted); font-size:clamp(11px,.95cqw,14px); margin-top:2px }
+.orbit-app .or-row strong { text-align:right; white-space:nowrap }
+.orbit-app .or-plus { color:#007752 }
+.orbit-app .or-budget { padding-top:calc(var(--card) - 2px) }
+.orbit-app .or-breakdown { display:grid; grid-template-columns:minmax(0,40fr) minmax(0,53fr); gap:6%; align-items:center; margin:clamp(16px,1.9cqw,26px) 0 }
+.orbit-app .or-wheel { aspect-ratio:1; border-radius:50%; display:grid; place-items:center; container-type:inline-size }
+.orbit-app .or-wheel span { width:72%; height:72%; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:50%; color:var(--or-muted); font-size:12px; background:white }
+.orbit-app .or-wheel strong { color:var(--or-ink); font-size:clamp(17px,14cqw,31px); letter-spacing:-.055em; margin-bottom:2px; overflow-wrap:anywhere; max-width:95%; text-align:center }
+.orbit-app .or-legend button { display:flex; align-items:center; width:100%; text-align:left; font-size:clamp(12px,1cqw,15px); padding:6px 0; min-height:clamp(30px,2.8cqw,37px) }
+.orbit-app .or-legend b { margin-left:auto; padding-left:5px }
+.orbit-app .or-progress { background:#f7f6ff; color:var(--or-muted); padding:clamp(12px,1.35cqw,18px); border-radius:14px; font-size:clamp(12px,.96cqw,14px) }
+.orbit-app .or-progress b { color:var(--or-ink); font-size:1.08em }
+.orbit-app .or-progress.or-over { --bar:#ce523f; background:#fff1ec }
+.orbit-app .or-over .or-title>b { color:#af3823 }
+.orbit-app .or-bar { display:block; background:#e6e3f4; height:7px; border-radius:6px; margin:12px 0; overflow:hidden }
+.orbit-app .or-bar i { display:block; height:100%; border-radius:inherit; background:var(--bar,#6443ec); transform-origin:left; animation:or-fill .65s cubic-bezier(.2,.8,.2,1) }
+.orbit-app .or-spending button { display:block; text-align:left; width:100%; color:var(--or-muted); margin-top:23px; font-size:13px }
+.orbit-app .or-spending b { font-size:14px; color:var(--or-ink) }
+.orbit-app .or-spending b+b { display:flex; align-items:center; gap:5px; color:var(--or-purple) }
+.orbit-app .or-account .or-bank { background:var(--or-tint) }
+.orbit-app .or-account .or-total { margin-top:22px }
+.orbit-app .or-account .or-stats { padding-bottom:24px; border-bottom:1px solid var(--or-line); margin-bottom:20px }
+.orbit-app .or-history { grid-column:1/-1 }
+.orbit-app .or-history input { width:100%; margin:18px 0 0; min-height:44px }
+.orbit-app .or-filters { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px }
+.orbit-app .or-filters button { border:1px solid #dedfe8; border-radius:40px; min-height:33px; font-size:clamp(12px,.95cqw,14px); padding:7px 13px }
+.orbit-app .or-filters button[aria-pressed=true] { border-color:#cfc4fd; background:var(--or-tint); color:var(--or-purple) }
+.orbit-app .or-results { margin-top:16px }
+.orbit-app .or-empty,.orbit-app .or-amount { display:grid; justify-items:center; gap:8px; padding:36px 0 }
+.orbit-app .or-empty svg { font-size:23px; color:var(--or-muted) }
+.orbit-app .or-shade {
+  position:absolute;
+  inset:0;
+  display:flex;
+  padding:16px;
+  align-items:center;
+  justify-content:center;
+  background:#0d10244f;
+  backdrop-filter:blur(4px);
+  animation:or-fade .2s ease-out;
+  z-index:2;
+}
+.orbit-app .or-sheet {
+  width:min(420px,100%);
+  max-height:100%;
+  padding:clamp(21px,3cqw,30px);
+  background:white;
+  border-radius:24px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  box-shadow:0 18px 70px #10123436;
+  animation:or-rise .28s cubic-bezier(.2,.8,.2,1);
+  scrollbar-width:thin;
+}
+.orbit-app .or-sheet h3 { font-size:21px }
+.orbit-app .or-sheet .or-title { margin-bottom:18px }
+.orbit-app .or-sheet .or-title button { display:grid; place-items:center; border-radius:50% }
+.orbit-app .or-sheet .or-primary { margin-top:22px; width:100%; min-height:46px }
+.orbit-app .or-sheet label { display:grid; gap:5px; margin-top:13px; font-size:13px; font-weight:710 }
+.orbit-app .or-sheet :is(input,select) { font-size:15px; font-weight:500; min-height:42px; width:100% }
+.orbit-app .or-sheet p { font-size:14px; line-height:1.62; color:var(--or-muted); margin-top:9px }
+.orbit-app .or-sheet h4 { font-size:15px; margin-top:22px }
+.orbit-app .or-amount { padding:4px 0 24px; font-size:16px; overflow-wrap:anywhere }
+.orbit-app .or-amount .or-merchant { width:48px; font-size:20px }
+.orbit-app .or-amount strong { font-size:30px; letter-spacing:-.04em }
+.orbit-app .or-detail { border-top:1px solid var(--or-line); padding:14px 0; color:var(--or-muted); flex-wrap:wrap }
+.orbit-app .or-detail b { color:var(--or-ink) }
+.orbit-app .or-toast:not(:empty) {
+  position:absolute;
+  z-index:1;
+  bottom:76px;
+  left:50%;
+  translate:-50% 0;
+  white-space:nowrap;
+  pointer-events:none;
+  color:white;
+  background:#191a30;
+  font-size:14px;
+  padding:11px 19px;
+  border-radius:30px;
+  animation:or-rise .3s ease-out;
+}
+@media (hover:hover) {
+  .orbit-app :is(.or-tabs button,.or-tools button,.or-small,.or-sheet .or-title button,.or-filters button,.or-row,[data-action="privacy"]):hover { background:#f2f0ff }
+  .orbit-app :is(.or-legend button,.or-link,.or-spending button):hover { color:var(--or-purple); text-decoration:underline; text-underline-offset:4px }
+  .orbit-app .or-wallets button:hover { background:#ffffffb8; transform:translateY(-2px) }
+  .orbit-app .or-primary:hover { background:#443389 }
+}
+@container orbit (max-width:1020px) {
+  .orbit-app .or-surface { --pad:3cqw }
+  .orbit-app .or-tools { gap:4px }
+  .orbit-app .or-tabs button { gap:5px; padding-inline:9px }
+  .orbit-app .or-wallets button { gap:6px }
+  .orbit-app .or-wallets .or-bank { width:30px; height:30px; font-size:15px }
+  .orbit-app .or-breakdown { gap:4%; grid-template-columns:minmax(0,38fr) minmax(0,58fr) }
+  .orbit-app .or-row { grid-template-columns:auto minmax(0,1fr) auto auto }
+}
+@container orbit (min-width:741px) and (max-width:880px) {
+  .orbit-app .or-tools button { min-height:32px; height:32px; width:32px }
+  .orbit-app .or-wallets .or-bank,.orbit-app :is(.or-recent,.or-account) .or-category { display:none }
+  .orbit-app :is(.or-recent,.or-account) .or-row { grid-template-columns:auto minmax(0,1fr) auto }
+  .orbit-app .or-legend .or-dot { width:7px; height:7px; margin-right:4px }
+  .orbit-app .or-legend button { font-size:11px }
+}
+@container orbit (max-width:740px) {
+  .orbit-app .or-surface {
+    --pad:clamp(12px,4cqw,24px);
+    --card:clamp(15px,4.5cqw,22px);
+    grid-template:"logo tools" 56px "content content" minmax(0,1fr) "nav nav" auto / 1fr 1fr;
+  }
+  .orbit-app .or-logo { gap:6px }
+  .orbit-app .or-tabs { border-top:1px solid var(--or-line); display:grid; grid-template-columns:repeat(4,1fr); gap:0; padding:6px 3px max(6px,env(safe-area-inset-bottom)) }
+  .orbit-app .or-tabs button { flex-direction:column; padding:6px 0; gap:4px; border-radius:13px; font-size:clamp(10px,2.83cqw,12px) }
+  .orbit-app .or-tabs svg { width:19px; height:19px }
+  .orbit-app .or-tools button { width:34px; height:34px; min-height:34px }
+  .orbit-app .or-grid { grid-template-columns:minmax(0,1fr) }
+  .orbit-app .or-content { max-width:555px; padding-block:17px }
+  .orbit-app .or-recent { order:1 }
+  .orbit-app .or-primary[data-action="add"] { min-height:36px; width:36px; padding:0 }
+  .orbit-app .or-primary[data-action="add"] svg { width:19px; height:19px }
+  .orbit-app .or-page-title { gap:7px }
+  .orbit-app .or-page-title h3 { font-size:clamp(22px,6.25cqw,28px) }
+  .orbit-app .or-page-title button span,.orbit-app .or-dates span:first-of-type { display:none }
+  .orbit-app .or-dates span:nth-of-type(2) { display:block }
+  .orbit-app .or-dates { min-height:36px; padding:6px 9px; gap:5px; font-size:12px }
+  .orbit-app .or-balance { min-height:clamp(204px,55cqw,246px) }
+  .orbit-app .or-balance:before { width:55%; mask-image:linear-gradient(90deg,transparent,#000 20%),linear-gradient(to top,transparent,#000 26%) }
+  .orbit-app .or-total { font-size:clamp(25px,7.4cqw,37px); margin:6px 0 10px }
+  .orbit-app .or-growth { font-size:11px; margin-bottom:19px; gap:6px }
+  .orbit-app .or-growth strong { padding:4px 6px }
+  .orbit-app .or-wallets { gap:8px }
+  .orbit-app .or-wallets button { padding:10px; border-radius:12px }
+  .orbit-app .or-wallets .or-bank { width:26px; height:29px; font-size:14px }
+  .orbit-app .or-row { grid-template-columns:auto minmax(0,1fr) auto; min-height:59px }
+  .orbit-app .or-category { display:none }
+  .orbit-app .or-flow { min-height:242px }
+  .orbit-app .or-legend button { min-height:32px }
+  .orbit-app .or-breakdown { margin:11px 0 15px; gap:5% }
+  .orbit-app .or-small { padding-inline:7px }
+  .orbit-app .or-shade { align-items:flex-end; padding:0 }
+  .orbit-app .or-sheet { width:100%; max-height:96%; border-radius:22px 22px 0 0; padding-bottom:max(22px,env(safe-area-inset-bottom)) }
+  .orbit-app .or-sheet :is(input,select),.orbit-app .or-history input { font-size:16px }
+  .orbit-app .or-filters { gap:6px }
+  .orbit-app .or-filters button { padding:7px 10px }
+}
+@container orbit (max-width:380px) {
+  .orbit-app .or-wallets .or-bank,.orbit-app .or-dates svg:first-child { display:none }
+  .orbit-app .or-breakdown { grid-template-columns:minmax(0,36fr) minmax(0,60fr); gap:4% }
+  .orbit-app .or-legend button { font-size:11px }
+  .orbit-app .or-legend .or-dot { width:7px; height:7px; margin-right:4px }
+  .orbit-app .or-dates { font-size:11px; padding-inline:7px }
+  .orbit-app .or-page-title h3 { font-size:clamp(17px,6.1cqw,23px) }
+  .orbit-app .or-wallets button { padding-inline:8px }
+  .orbit-app .or-graph { font-size:10px }
+  .orbit-app .or-y { margin-right:10px }
+  .orbit-app .or-bottom { font-size:11px }
+}
+@container orbit (max-width:320px) {
+  .orbit-app .or-title h3 { font-size:14px }
+  .orbit-app .or-title .or-small { font-size:11px; gap:3px }
+  .orbit-app .or-breakdown { grid-template-columns:1fr }
+  .orbit-app .or-wheel { width:118px; justify-self:center }
+  .orbit-app .or-legend button { font-size:12px }
+  .orbit-app .or-tabs button { font-size:9px }
+  .orbit-app .or-page-title { gap:5px }
+}
+@keyframes or-rise { from { opacity:0; transform:translateY(11px) } }
+@keyframes or-fade { from { opacity:0 } }
+@keyframes or-fill { from { transform:scaleX(0) } }
+@keyframes or-draw { from { stroke-dashoffset:1 } }
+@keyframes or-breathe { to { transform:scale(1.035) } }
+.orbit-app .or-enter .or-card { animation:or-rise .34s cubic-bezier(.15,.7,.2,1) backwards }
+.orbit-app .or-enter .or-card:nth-child(2) { animation-delay:35ms }
+.orbit-app .or-enter .or-card:nth-child(3) { animation-delay:70ms }
+.orbit-app .or-enter .or-card:nth-child(4) { animation-delay:105ms }
+.still .orbit-app *,.still .orbit-app *:before { animation:none!important; transition:none!important }
+@media(prefers-reduced-motion:reduce) {
+  .orbit-app *,.orbit-app *:before { animation:none!important; transition:none!important }
+}

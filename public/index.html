@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-scene="horizon">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ashwin Biju — UI/UX Designer & Front-End Developer</title>
+<meta name="description" content="Selected design and development work by Ashwin Biju. Explore Catalyst Creative, Z AXIS, Orbit and Forma, plus experience in technical support and front-end development.">
+<meta name="theme-color" content="#030409"><meta property="og:title" content="Ashwin Biju — Design & Development"><meta property="og:description" content="UI/UX projects, interactive prototypes and front-end work."><meta property="og:image" content="/cover.jpg">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="projects.css">
+<link rel="stylesheet" href="orbit.css">
+<link rel="stylesheet" href="forma.css">
+<script defer src="site.js"></script></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ne" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+<symbol id="star" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="M20 0c1.8 15 4.8 18 20 20-15.2 2-18.2 5-20 20C18 25 15 22 0 20 15 18 18 15 20 0"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4.8a1.3 1.3 0 0 1 2-1.1l11.2 7.2a1.3 1.3 0 0 1 0 2.2L8.5 20.3a1.3 1.3 0 0 1-2-1.1Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-6 6m-4 4-6 6"/></symbol>
+<symbol id="desktop" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+<symbol id="mobile" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1.2 6M3.5 4.5V10H9"/></symbol>
+<symbol id="gallery" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-4 3 2 4-5 5 5"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+<symbol id="hotspots" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M4 15v5h5m6 0h5v-5"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs></svg>
+<div id="pointer" aria-hidden="true"></div>
+<a class="skip" href="#work">Skip to work</a>
+<header id="header">
+<div class="progress" aria-hidden="true"></div>
+<a class="mark" href="#home" aria-label="Ashwin Biju home"><img width="64" height="40" src="mark.svg" alt=""></a>
+<nav id="nav" aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a></nav>
+<div class="header-right"><button id="cycle-theme" aria-label="Switch to Solar Eclipse" title="Switch to Solar Eclipse" hidden></button><a class="talk" href="#contact">Let’s talk <svg><use href="#ne"/></svg></a><button aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false" class="menu"><i></i><i></i></button></div>
+</header>
+<main>
+<section id="home" aria-label="Introduction">
+<div id="space" aria-hidden="true">
+ <canvas id="sky"></canvas><div class="vignette"></div>
+</div>
+<div id="orbit-control" aria-hidden="true" data-pointer="Drag"></div>
+<div class="intro">
+<div class="eyebrow entry"><svg><use href="#star"/></svg>Portfolio <span></span> 2026</div>
+<h1 aria-label="Ashwin Biju"><span><b>Ashwin</b></span><span><b>Biju<i>.</i></b></span></h1>
+<p class="role entry">UI/UX Designer <em>&amp;</em> Front-End Developer</p>
+<div class="actions entry"><a class="cta" href="#work">Explore work <svg class="down"><use href="#arr"/></svg></a><a class="resume" href="#experience" aria-haspopup="dialog">Résumé <svg><use href="#ne"/></svg></a></div>
+</div>
+<div class="controls">
+<button type="button" id="sound" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="sound-label">Sound off</span></button>
+<a href="#work" class="scroll-note"><i></i>Scroll to explore</a>
+<div class="scene" role="group" aria-label="Space theme">
+<div aria-live="polite" aria-atomic="true" class="legend"><span id="title">Event Horizon</span><div class="position"><span id="n">01</span><div class="scene-options">
+<button data-pick="0" aria-pressed="true" title="Event Horizon" aria-label="Event Horizon, black hole"></button>
+<button data-pick="1" aria-pressed="false" title="Solar Eclipse" aria-label="Solar Eclipse"></button>
+<button data-pick="2" aria-pressed="false" title="Spiral Galaxy" aria-label="Spiral Galaxy"></button>
+</div>03</div></div>
+<button aria-label="Previous scene" id="prev" class="circle"><svg class="left"><use href="#arr"/></svg></button><button aria-label="Next scene" id="next" class="circle"><svg><use href="#arr"/></svg></button></div>
+</div>
+</section>
+<section id="work">
+<div class="showcase">
+<div class="work-index">
+<div class="label"><svg><use href="#star"/></svg>01 / Projects</div>
+<h2>Selected <em>work.</em></h2>
+<div class="directory" role="group" aria-label="Preview project"><button data-index="0" aria-pressed="true"><small>01</small><span>Catalyst Creative<em>Agency website · Client</em></span><svg><use href="#arr"/></svg></button>
+<button data-index="1" aria-pressed="false"><small>02</small><span>Z AXIS<em>Industrial website · Client</em></span><svg><use href="#arr"/></svg></button>
+<button data-index="2" aria-pressed="false"><small>03</small><span>Orbit<em>Personal finance · UI/UX concept</em></span><svg><use href="#arr"/></svg></button>
+<button data-index="3" aria-pressed="false"><small>04</small><span>Forma<em>Mobile shopping · UI/UX concept</em></span><svg><use href="#arr"/></svg></button></div>
+</div>
+<div class="projects"><article class="project-card current">
+<button class="project" data-id="3" aria-label="View Catalyst Creative website screenshots" aria-haspopup="dialog">
+<span class="poster catalyst"><img class="axis-desktop" loading="lazy" alt="Catalyst Creative homepage" src="catalyst/home.webp">
+<img class="axis-mobile" loading="lazy" alt="Catalyst on mobile" src="catalyst/mobile.webp">
+<span class="project-action"><svg><use href="#gallery"/></svg>View gallery</span></span></button>
+<div class="project-info"><h3><small>01</small> Catalyst Creative</h3><p>Agency website · Client</p>
+<div class="project-links"><button class="caption" data-study="3" aria-label="Read Catalyst Creative case study" aria-haspopup="dialog">Case study <svg><use href="#arr"/></svg></button>
+<a href="https://www.catalystcreativ.in/" target="_blank" rel="noopener">Visit live site <svg><use href="#ne"/></svg></a></div></div>
+</article>
+<article class="project-card">
+<button class="project" data-id="2" aria-label="View Z AXIS website screenshots" aria-haspopup="dialog">
+<span class="poster axis">
+<img class="axis-desktop" loading="lazy" alt="Z AXIS systems catalogue on desktop" src="zaxis/systems.webp">
+<img class="axis-mobile" loading="lazy" alt="Z AXIS homepage on mobile" src="zaxis/mobile.webp">
+<span class="project-action"><svg><use href="#gallery"/></svg>View gallery</span></span></button>
+<div class="project-info"><h3><small>02</small> Z AXIS</h3><p>Industrial website · Client</p>
+<div class="project-links"><button class="caption" data-study="2" aria-label="Read Z AXIS case study" aria-haspopup="dialog">Case study <svg><use href="#arr"/></svg></button>
+<a href="https://www.zaxispharmachine.com/" target="_blank" rel="noopener">Visit live site <svg><use href="#ne"/></svg></a></div></div>
+</article>
+<article class="project-card">
+<button class="project" data-id="0" aria-label="Play Orbit prototype" aria-haspopup="dialog">
+<span class="poster orbit"><img loading="lazy" alt="Orbit finance dashboard" src="overview.webp">
+<span class="project-action"><svg><use href="#play"/></svg>Play prototype</span></span></button>
+<div class="project-info"><h3><small>03</small> Orbit</h3><p>Personal finance · UI/UX concept</p>
+<div class="project-links"><button class="caption" data-study="0" aria-label="Read Orbit case study" aria-haspopup="dialog">Case study <svg><use href="#arr"/></svg></button>
+</div></div>
+</article>
+<article class="project-card">
+<button class="project" data-id="1" aria-label="Play Forma prototype" aria-haspopup="dialog">
+<span class="poster forma"><span class="phone"><strong>Forma<span>®</span></strong><img loading="lazy" alt="Orange lounge chair" src="ember.webp"><span class="model">Luna Chair<span>₹18,900</span></span><span class="mini">Add to bag <span>+</span></span></span>
+<span class="project-action"><svg><use href="#play"/></svg>Play prototype</span></span></button>
+<div class="project-info"><h3><small>04</small> Forma</h3><p>Mobile shopping · UI/UX concept</p>
+<div class="project-links"><button class="caption" data-study="1" aria-label="Read Forma case study" aria-haspopup="dialog">Case study <svg><use href="#arr"/></svg></button>
+</div></div>
+</article></div>
+</div>
+</section>
+<section class="pad split" id="about">
+<div class="label reveal"><svg><use href="#star"/></svg>02 / About me</div>
+<div class="bodycopy"><h2 class="reveal">I design interfaces<br>and <em>build them.</em></h2>
+<p class="reveal">I’m Ashwin, an MCA student at SIES College of Management Studies. I like figuring out what someone needs to see first, whether they’re checking a balance or choosing a chair.</p>
+<p class="reveal">Working in IT support taught me to retrace the steps that led to a problem. I use that habit in Figma and in code, testing what happens when someone changes a filter, goes back a step or opens the same page on a phone.</p>
+<div class="skills reveal"><div><h3>Design</h3><p>Figma, user flows, wireframes, interactive prototypes, visual hierarchy, typography, colour and accessibility.</p></div>
+<div><h3>Development</h3><p>React, Next.js, TypeScript, Tailwind CSS, reusable components, responsive layouts, Motion, GSAP and Git.</p></div><div><h3>Creative coding</h3><p>Real-time lighting, custom GLSL shaders and particle systems in Three.js.</p></div></div>
+</div>
+</section>
+<section class="pad split" id="experience">
+<div class="label reveal"><svg><use href="#star"/></svg>03 / Experience</div>
+<div class="timeline">
+<h2 class="reveal">My <em>timeline.</em></h2>
+<details open class="reveal"><summary>Work <svg><use href="#plus"/></svg></summary>
+<div class="history"><article><small>Client work</small><h3>Catalyst Creative Agency</h3><p>I built an interactive site for the agency, including a draggable comparison and responsive navigation.</p></article><article><small>Nov 2025 – Jan 2026</small><h3>Z AXIS Pharmachine</h3><p>I built a responsive catalogue and enquiry forms for the industrial equipment manufacturer.</p></article><article><small>Aug 2024 – Jan 2025</small><h3>IT Analyst · eClerx</h3><p>I supported international clients, diagnosed application and infrastructure issues and worked with other teams to resolve them within agreed service times.</p></article>
+<article><small>Jun – Dec 2023</small><h3>Open source contributor</h3><p>I reported bugs, tested releases and reviewed documentation through Git-based workflows.</p></article></div></details>
+<details class="reveal"><summary>Education <svg><use href="#plus"/></svg></summary>
+<div class="history"><article><small>2025 – Present</small><h3>Master of Computer Applications</h3><p>SIES College of Management Studies</p></article><article><small>2021 – 2024</small><h3>B.Sc. Information Technology</h3><p>Pillai College of Arts, Commerce and Science</p></article><article><small>2022 · HSC</small><h3>Mahatma School of Academic &amp; Sports</h3><p>Junior College of Arts, Commerce &amp; Science</p></article><article><small>2019 · SSC</small><h3>St Joseph’s High School</h3></article></div></details>
+<details class="reveal"><summary>Certifications <svg><use href="#plus"/></svg></summary><div class="history">
+<article><small>NPTEL · Jan – Apr 2026</small><h3>Cryptography &amp; Network Security</h3></article>
+<article><small>NPTEL · Jan – Apr 2026</small><h3>Business Ethics</h3></article>
+<article><small>Databricks · Mar 2025</small><h3>Generative AI Fundamentals</h3></article></div></details>
+<details class="reveal"><summary>Leadership &amp; awards <svg><use href="#plus"/></svg></summary><div class="history">
+<article><small>Apr 2026</small><h3>Great Debate 2026 · Winner</h3></article>
+<article><small>Sep 2025 – Oct 2026</small><h3>MCA Alumni Committee · Point of contact</h3><p>I helped organise the Silver Jubilee Alumni Meet in March 2026, coordinating faculty, alumni, vendors and student volunteers.</p></article></div></details>
+<details class="reveal"><summary>Languages <svg><use href="#plus"/></svg></summary><div class="history"><p>English, Hindi, Marathi and Malayalam.</p></div></details>
+<a class="resume" href="#experience" aria-haspopup="dialog">View résumé <svg><use href="#ne"/></svg></a>
+</div>
+</section>
+</main>
+<footer id="contact">
+<div class="label reveal"><svg><use href="#star"/></svg>04 / Contact</div>
+<h2 class="reveal">Let’s <em>talk.</em></h2>
+<div class="links reveal"><div class="mail"><a href="mailto:ashhhwin2003@gmail.com">ashhhwin2003@gmail.com <svg><use href="#ne"/></svg></a><button id="copy" aria-label="Copy email address" title="Copy email address"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg><span role="status"></span></button></div><a href="https://www.linkedin.com/in/ashhhwin2003/" target="_blank" rel="noopener">LinkedIn <svg><use href="#ne"/></svg></a><a href="https://github.com/REGEN-HALOGEN" target="_blank" rel="noopener">GitHub <svg><use href="#ne"/></svg></a></div>
+<div class="base"><span>© 2026 Ashwin Biju</span><button id="pause" aria-pressed="false">Pause motion</button><a href="#home">Back to orbit <svg class="up"><use href="#arr"/></svg></a></div>
+</footer>
+<dialog aria-labelledby="case-title" id="case"><div class="panel"><button class="close circle" aria-label="Close project"><svg><use href="#plus"/></svg></button><div id="case-body"></div></div></dialog>
+<dialog id="player" aria-labelledby="player-title">
+ <div class="player-bar">
+  <div class="player-name"><svg><use href="#play"/></svg><strong id="player-title"></strong><span>Prototype</span></div>
+  <div class="devices" role="group" aria-label="Preview size">
+   <button data-mode="desktop" aria-pressed="true"><svg><use href="#desktop"/></svg>Desktop</button>
+   <button data-mode="phone" aria-pressed="false"><svg><use href="#mobile"/></svg>Phone</button>
+  </div>
+  <div class="player-actions"><button id="hints" aria-label="Highlight interactive areas" title="Highlight interactive areas (H)"><svg><use href="#hotspots"/></svg></button>
+  <button id="reset" aria-label="Restart prototype" title="Restart prototype (R)"><svg><use href="#restart"/></svg><span>Restart</span></button>
+  <button id="exit-player" aria-label="Close prototype" title="Close prototype (Esc)" autofocus><svg><use href="#plus"/></svg></button></div>
+ </div>
+ <div class="stage"><div id="screen"></div></div>
+</dialog>
+<dialog id="viewer" aria-label="Z AXIS website screenshots">
+ <div class="player-bar">
+  <div class="player-name"><svg><use href="#gallery"/></svg><strong>Z AXIS</strong><span>Pharmachine</span></div>
+  <div class="shot-nav"><button aria-label="Previous screenshot"><svg class="left"><use href="#arr"/></svg></button><span aria-live="polite"></span><button aria-label="Next screenshot"><svg><use href="#arr"/></svg></button></div>
+  <div class="player-actions"><a class="live-link" href="https://www.zaxispharmachine.com/" target="_blank" rel="noopener" aria-label="Visit live Z AXIS website"><span>Visit live site</span><svg><use href="#ne"/></svg></a><button id="zoom-shot" aria-label="Zoom screenshot" title="Zoom screenshot" aria-pressed="false"><svg><use href="#zoom"/></svg></button><button id="exit-viewer" aria-label="Close gallery" autofocus><svg><use href="#plus"/></svg></button></div>
+ </div>
+ <div class="shot-scroll" tabindex="0"><img alt=""></div>
+</dialog>
+</body></html>

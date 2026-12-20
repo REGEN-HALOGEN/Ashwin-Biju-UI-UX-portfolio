@@ -1,0 +1,27 @@
+# Dependencies, local credentials and tooling
+node_modules/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.codex/
+.agents/
+.aws/
+
+# Browser captures, local backups and handoff notes
+.qa/
+*.zip
+ANTIGRAVITY_HANDOFF.md
+
+# Superseded artwork and build tools
+/color.py
+/disk.cpp
+/compile.sh
+/public/axis.webp
+/public/budgets.webp
+/public/transactions.webp
