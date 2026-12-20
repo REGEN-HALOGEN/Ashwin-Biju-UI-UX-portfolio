@@ -1,4 +1,4 @@
-#work{margin:0 var(--gutter);border-top:1px solid var(--line);height:220svh}
+#work{margin:0 var(--gutter);height:240svh}
 .showcase{position:sticky;top:0;display:grid;grid-template-columns:38% minmax(0,1fr);gap:5vw;align-items:center;height:100svh;padding:86px 0 4vh}
 .work-index h2{font-size:min(5.1vw,10vh);margin:.29em 0 .64em;white-space:nowrap}
 .directory button{width:100%;display:flex;align-items:center;text-align:left;gap:1.45vw;letter-spacing:-.044em;font-size:clamp(23px,min(2.4vw,4.3vh),50px);line-height:1.15;padding:clamp(14px,2.6vh,32px) 0;border-top:1px solid var(--line);color:var(--muted)}
@@ -13,15 +13,18 @@
 .project-card.current{visibility:visible;opacity:1;z-index:1}
 .current .poster{animation:uncover .68s var(--ease)}
 @keyframes uncover{from{clip-path:inset(6% 0 3%);scale:.975}to{clip-path:inset(0);scale:1}}
-.project .poster{aspect-ratio:1.32;max-height:64svh;border-radius:16px}
+.project .poster{aspect-ratio:1.32;max-height:64svh;max-width:100svh;margin:auto;border-radius:16px}
 .project-info h3,.project-info p{display:none}
 .project-links,.project-links>*{display:flex;align-items:center;gap:10px;font-size:clamp(15px,1.12vw,23px)}
 .project-links{margin-top:20px;justify-content:space-between}
 .project-links .caption{width:auto}
 .project-links>*:hover,.project-links svg{color:var(--accent)}
 .project-links svg{width:1.1em}
-.catalyst{background:radial-gradient(ellipse at 80% 6%,#ffeda4,#e5b736 68%,#bc861a)}
-.poster.catalyst img{position:absolute;box-shadow:0 3cqw 9cqw #33240647}
+.catalyst{--mist:#dd982e59}
+.orbit{--mist:#9892ff6b}
+.forma{--mist:#ef68295c}
+.axis{--mist:#82bce361}
+.poster.catalyst img{position:absolute;box-shadow:0 0 0 1px #ffffff3d,0 3cqw 9cqw #0007}
 .project .axis-desktop{width:87%;left:4.7%;top:13%;border-radius:1.4cqw;transform:perspective(190cqw) rotateY(7deg) rotateZ(-4deg)}
 .project .axis-mobile{width:21%;top:30%;right:6%;border-radius:3cqw;transform:rotate(5deg);outline:.55cqw solid #141517;box-shadow:0 0 0 .8cqw #aba994,0 3cqw 6cqw #14293b50!important}
 .project .phone{width:32%;scale:.91;padding:4cqw 1.6cqw 3cqw;border-radius:4cqw;box-shadow:0 0 0 .65cqw #201d1c,0 0 0 .92cqw #847e7a,2cqw 6cqw 14cqw #74260470}
@@ -68,8 +71,8 @@
 .project-card{min-width:0}
 .project,.caption{width:100%;text-align:left}
 .project{display:block;border-radius:16px}
-.poster{box-shadow:0 16px 46px #0002;transition:transform .7s var(--ease),box-shadow .65s}
-.poster:after{content:"";position:absolute;inset:0;border:1px solid #fff3;border-radius:inherit;pointer-events:none}
+.poster{background:radial-gradient(ellipse at center,var(--mist),transparent 71%);transition:transform .7s var(--ease)}
+.poster:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(132deg,#ffffff0a,transparent 48%,#ffffff04);border:1px solid #ffffff21;border-radius:inherit}
 .project-action{
   position:absolute;bottom:5.5%;left:6%;display:flex;align-items:center;gap:.6em;
   font:650 clamp(13px,3.7cqw,17px)/1 Manrope,sans-serif;letter-spacing:-.015em;
@@ -82,9 +85,6 @@
 .caption{gap:12px}
 .caption .circle{transition:background .3s,border-color .3s,color .3s,transform .5s var(--ease)}
 .poster.forma .phone{translate:4% -4%}
-.axis{
-  background:radial-gradient(ellipse at 30% 10%,#d2e0e7,transparent 58%),linear-gradient(160deg,#9cb2c4,#57738e 88%);
-}
 .axis img{position:absolute;box-shadow:0 4cqw 10cqw #11283952}
 .axis-desktop{
   width:120%;left:7%;top:12%;border-radius:2.1cqw;
@@ -98,7 +98,7 @@
 @media(hover:hover) {
   html:not(.still) .project:hover .poster{
     transform:perspective(900px) translateY(-6px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));
-    box-shadow:0 18px 55px #01010663;transition-duration:.48s
+    transition-duration:.48s
   }
   .project:is(:hover,:focus-visible) .project-action{background:white;color:#111;transform:translateY(-2px)}
   .caption:hover .circle{transform:rotate(8deg);background:var(--accent);border-color:var(--accent)}

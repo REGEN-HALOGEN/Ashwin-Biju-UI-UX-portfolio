@@ -15,10 +15,9 @@ function setMenu(show){
 menu.onclick=()=>setMenu(!header.classList.contains('open'))
 document.addEventListener('click',e=>{if(!e.target.closest('.menu'))setMenu(false)})
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('open')){setMenu(false);menu.focus()}})
-const tabs=all('#nav a'),sections=tabs.map(t=>$(t.hash))
+const tabs=all('#nav a:not(.resume)'),sections=tabs.map(t=>$(t.hash))
 function sync(){
  header.classList.toggle('solid',scrollY>50)
- $('#cycle-theme').hidden=scrollY<innerHeight*.65
  header.style.setProperty('--progress', Math.max(0,scrollY)/Math.max(1,root.scrollHeight-innerHeight))
  const active=sections.findIndex(s=>s.getBoundingClientRect().top<=innerHeight*.43&&s.getBoundingClientRect().bottom>innerHeight*.43)
  tabs.forEach((a,i)=>a.classList.toggle('active',i===active))
@@ -27,8 +26,6 @@ window.addEventListener('scroll',sync,{passive:true});sync()
 if(!still){
  animate('h1 b',{opacity:[0,1],y:[52,0],filter:['blur(9px)','blur(0px)']},{delay:stagger(.085),duration:.92,ease})
  animate('.entry',{opacity:[0,1],y:[18,0]},{delay:stagger(.1,{startDelay:.09}),duration:.88,ease})
- animate('.controls',{opacity:[0,1]},{duration:1.2})
- animate('#space',{scale:[1.055,1]},{duration:2.2,ease})
 }
 const cards=all('.project-card')
 inView('.reveal',element=>{
@@ -68,6 +65,7 @@ async function toggleSound(){
  }
  await audio.resume();sounding=!sounding
  gain.gain.setTargetAtTime(sounding?.32:0,audio.currentTime,sounding?.6:.12)
+ $('#mute').hidden=!sounding
  $('#sound-label').textContent=sounding?'Sound on':'Sound off'
  $('#sound').setAttribute('aria-pressed',sounding);updateWave()
  }catch{$('#sound-label').textContent='Audio unavailable'}
@@ -77,10 +75,14 @@ function updateWave(){
  if(sounding&&!still)waveMotion=animate('.wave i',{scaleY:[.4,1,.46,1.2,.4]},{duration:1.5,delay:stagger(.12),repeat:Infinity})
 }
 $('#sound').onclick=toggleSound
+$('#mute').onclick=toggleSound
 const space=initScenes(still)
 function setStill(value){
  still=value;root.classList.toggle('still',value)
- $('#pause').textContent=value?'Enable motion':'Pause motion';$('#pause').setAttribute('aria-pressed',value)
+ const pause=$('#pause')
+ pause.title=value?'Enable motion':'Pause motion'
+ pause.setAttribute('aria-label',pause.title)
+ pause.setAttribute('aria-pressed',value)
  updateWave();space.setStill(value)
 }
 $('#pause').onclick=()=>{setStill(!still);try{localStorage.setItem('ashwin-static',String(still))}catch{}}
@@ -230,16 +232,13 @@ for(const el of all('[data-pointer]')){
  })
  el.addEventListener('pointerleave',()=>pointer.classList.remove('visible'))
 }
-for(const el of all('.actions .cta,.talk,.scene .circle')){
+for(const el of all('.scroll-note .circle,.talk')){
  el.onpointermove=e=>{
    if(still||e.pointerType!=='mouse')return
    const rect=el.getBoundingClientRect()
    el.style.transform='translate('+((e.clientX-rect.left-rect.width/2)*.13)+'px,'+((e.clientY-rect.top-rect.height/2)*.23)+'px)'
  }
  el.onpointerleave=()=>el.style.removeProperty('transform')
-}
-$('#contact').onpointermove=e=>{
- if(!still)$('#contact').style.setProperty('--light',(45+10*e.clientX/innerWidth)+'%')
 }
 $('#copy').onclick=async()=>{
  const label=$('#copy span')

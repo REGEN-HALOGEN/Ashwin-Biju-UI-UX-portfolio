@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-scene="horizon">
+<html lang="en" data-scene="galaxy">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ashwin Biju — UI/UX Designer & Front-End Developer</title>
@@ -29,36 +29,31 @@
 </defs></svg>
 <div id="pointer" aria-hidden="true"></div>
 <a class="skip" href="#work">Skip to work</a>
-<header id="header">
-<div class="progress" aria-hidden="true"></div>
-<a class="mark" href="#home" aria-label="Ashwin Biju home"><img width="64" height="40" src="mark.svg" alt=""></a>
-<nav id="nav" aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a></nav>
-<div class="header-right"><button id="cycle-theme" aria-label="Switch to Solar Eclipse" title="Switch to Solar Eclipse" hidden></button><a class="talk" href="#contact">Let’s talk <svg><use href="#ne"/></svg></a><button aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false" class="menu"><i></i><i></i></button></div>
-</header>
-<main>
-<section id="home" aria-label="Introduction">
 <div id="space" aria-hidden="true">
  <canvas id="sky"></canvas><div class="vignette"></div>
 </div>
-<div id="orbit-control" aria-hidden="true" data-pointer="Drag"></div>
+<header id="header">
+<div class="progress" aria-hidden="true"></div>
+<a class="mark" href="#home" aria-label="Ashwin Biju home"><img width="64" height="40" src="mark.svg" alt=""></a>
+<button id="mute" title="Mute sound" aria-label="Mute sound" hidden><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
+<nav id="nav" aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a class="resume" href="#experience" aria-haspopup="dialog">Résumé <svg><use href="#ne"/></svg></a></nav>
+<div class="header-right"><button id="pause" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg><svg><use href="#play"/></svg></button><a class="talk" href="#contact">Let’s talk <svg><use href="#ne"/></svg></a><button aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false" class="menu"><i></i><i></i></button></div>
+</header>
+<main>
+<section id="home" aria-label="Introduction">
 <div class="intro">
-<div class="eyebrow entry"><svg><use href="#star"/></svg>Portfolio <span></span> 2026</div>
-<h1 aria-label="Ashwin Biju"><span><b>Ashwin</b></span><span><b>Biju<i>.</i></b></span></h1>
-<p class="role entry">UI/UX Designer <em>&amp;</em> Front-End Developer</p>
-<div class="actions entry"><a class="cta" href="#work">Explore work <svg class="down"><use href="#arr"/></svg></a><a class="resume" href="#experience" aria-haspopup="dialog">Résumé <svg><use href="#ne"/></svg></a></div>
+<p class="eyebrow entry">UI/UX Designer <svg aria-hidden="true"><use href="#star"/></svg> Front-End Developer</p>
+<h1 aria-label="Ashwin Biju"><b>Ashwin</b> <b>Biju</b></h1>
 </div>
 <div class="controls">
 <button type="button" id="sound" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="sound-label">Sound off</span></button>
-<a href="#work" class="scroll-note"><i></i>Scroll to explore</a>
-<div class="scene" role="group" aria-label="Space theme">
-<div aria-live="polite" aria-atomic="true" class="legend"><span id="title">Event Horizon</span><div class="position"><span id="n">01</span><div class="scene-options">
-<button data-pick="0" aria-pressed="true" title="Event Horizon" aria-label="Event Horizon, black hole"></button>
-<button data-pick="1" aria-pressed="false" title="Solar Eclipse" aria-label="Solar Eclipse"></button>
-<button data-pick="2" aria-pressed="false" title="Spiral Galaxy" aria-label="Spiral Galaxy"></button>
-</div>03</div></div>
-<button aria-label="Previous scene" id="prev" class="circle"><svg class="left"><use href="#arr"/></svg></button><button aria-label="Next scene" id="next" class="circle"><svg><use href="#arr"/></svg></button></div>
+<a href="#horizon" class="scroll-note"><span class="circle"><svg class="down"><use href="#arr"/></svg></span>Scroll to explore</a>
+<div class="plate"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-30 24 24)"><ellipse cx="24" cy="24" rx="23" ry="10"/><ellipse cx="24" cy="24" rx="15" ry="6"/><ellipse cx="24" cy="24" rx="6" ry="2.8" fill="currentColor"/></g></svg><span><small>01 / 04</small>Spiral galaxy</span></div>
 </div>
 </section>
+<div id="horizon" class="passage">
+ <div class="controls"><div class="plate"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="11"/><ellipse cx="24" cy="24" rx="23" ry="3" transform="rotate(-13 24 24)"/></svg><span><small>02 / 04</small>Event horizon</span></div><a href="#work" class="next-stop">Selected work <svg class="down"><use href="#arr"/></svg></a></div>
+</div>
 <section id="work">
 <div class="showcase">
 <div class="work-index">
@@ -106,6 +101,9 @@
 </article></div>
 </div>
 </section>
+<div id="nova" class="passage">
+ <div class="controls"><div class="plate"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="13"/><path d="M1 24h46M24 1v46M10 10l28 28M10 38l28-28"/><circle cx="24" cy="24" r="5" fill="currentColor"/></svg><span><small>03 / 04</small>Supernova</span></div><a href="#about" class="next-stop">About me <svg class="down"><use href="#arr"/></svg></a></div>
+</div>
 <section class="pad split" id="about">
 <div class="label reveal"><svg><use href="#star"/></svg>02 / About me</div>
 <h2 class="reveal">I design interfaces<br>and <em>build them.</em></h2>
@@ -137,12 +135,17 @@
 <a class="resume" href="#experience" aria-haspopup="dialog">View résumé <svg><use href="#ne"/></svg></a>
 </div>
 </section>
+<div id="transit" class="passage">
+ <div class="controls"><div class="plate"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="20" stroke-dasharray="1 4"/><path d="M2 24h10M36 24h10"/></svg><span><small>04 / 04</small>Solar eclipse</span></div><a href="#contact" class="next-stop">Get in touch <svg class="down"><use href="#arr"/></svg></a></div>
+</div>
 </main>
 <footer id="contact">
-<div class="label reveal"><svg><use href="#star"/></svg>04 / Contact</div>
-<h2 class="reveal">Let’s <em>talk.</em></h2>
-<div class="links reveal"><div class="mail"><a href="mailto:ashhhwin2003@gmail.com">ashhhwin2003@gmail.com <svg><use href="#ne"/></svg></a><button id="copy" aria-label="Copy email address" title="Copy email address"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg><span role="status"></span></button></div><a href="https://www.linkedin.com/in/ashhhwin2003/" target="_blank" rel="noopener">LinkedIn <svg><use href="#ne"/></svg></a><a href="https://github.com/REGEN-HALOGEN" target="_blank" rel="noopener">GitHub <svg><use href="#ne"/></svg></a></div>
-<div class="base"><span>© 2026 Ashwin Biju</span><button id="pause" aria-pressed="false">Pause motion</button><a href="#home">Back to orbit <svg class="up"><use href="#arr"/></svg></a></div>
+<div class="totality">
+<div class="label"><svg><use href="#star"/></svg>04 / Contact</div>
+<h2>Let’s <em>talk.</em></h2>
+<div class="links"><div class="mail"><a href="mailto:ashhhwin2003@gmail.com">ashhhwin2003@gmail.com <svg><use href="#ne"/></svg></a><button id="copy" aria-label="Copy email address" title="Copy email address"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg><span role="status"></span></button></div><a href="https://www.linkedin.com/in/ashhhwin2003/" target="_blank" rel="noopener">LinkedIn <svg><use href="#ne"/></svg></a><a href="https://github.com/REGEN-HALOGEN" target="_blank" rel="noopener">GitHub <svg><use href="#ne"/></svg></a></div>
+</div>
+<div class="base"><span>© 2026 Ashwin Biju</span><a href="#home">Back to orbit <svg class="up"><use href="#arr"/></svg></a></div>
 </footer>
 <dialog aria-labelledby="case-title" id="case"><div class="panel"><button class="close circle" aria-label="Close project"><svg><use href="#plus"/></svg></button><div id="case-body"></div></div></dialog>
 <dialog id="player" aria-labelledby="player-title">

@@ -6,11 +6,20 @@
 
 ### The design challenge
 
-How could I make an interactive black hole the first thing visitors remember while keeping my work one click away?
+How could I tell a story through motion while making it easy for a recruiter to reach a project in one click?
 
-I designed and built this portfolio to show how I approach both interface design and front-end development. The opening scene invites visitors to experiment with depth and motion. **Explore work** and **Résumé** stay visible alongside my name and role, so visitors can go straight to the information they came for.
+I designed and built this portfolio around two ways of exploring my work. Scrolling takes visitors from a spiral galaxy to a solar eclipse. The navigation offers a shortcut to each section, the résumé and contact details.
 
-![The portfolio homepage pairs Ashwin Biju’s name and role with a glowing black hole.](public/cover.jpg)
+![Ashwin Biju’s name and design and development roles above the luminous core of a spiral galaxy.](public/cover.jpg)
+
+### The scroll story
+
+| Moment | What happens on screen | Design decision |
+| --- | --- | --- |
+| Arrival | My name and role appear above a spiral galaxy. The first scroll moves into its core. | The two parts of my name separate and fade as the stars approach, leaving the centre clear for the camera move. |
+| Selected work | The light bends around a black hole. Its dark centre expands behind four projects. A second, blue-lit black hole passes on the right as the last project leaves the screen. | The bright disc moves out of the reading area so the project titles and previews take priority. |
+| About and experience | A supernova expands into the portrait. A second burst appears beside the timeline. | I moved the light to the side of the longer text and used a cooler accent for the timeline. |
+| Contact | A planet passes in front of its star. As the eclipse reaches totality, the contact links appear in the shadow. | The eclipse frames the final action. **Let’s talk** in the header takes visitors straight there. |
 
 ### Who I designed for
 
@@ -30,7 +39,7 @@ As a design lead, I want to try a complete task in a prototype and see how the i
 
 | Visitor’s question | Screen and action | Why I designed it this way |
 | --- | --- | --- |
-| What does Ashwin do? | Read the role on the homepage and choose **Explore work**. | The visitor can reach the projects without learning the 3D controls. |
+| What does Ashwin do? | Read the role on the homepage and choose **Work**. | The visitor can reach the projects without scrolling through the opening animation. |
 | Has he built a site like mine? | Browse **Selected work**. [Catalyst Creative](https://ashwin-biju-portfolio.vercel.app/#project/catalyst) and [Z AXIS](https://ashwin-biju-portfolio.vercel.app/#project/z-axis) appear first. | Leading with two live websites makes it easy to distinguish client work from UI/UX concepts. |
 | How does it work on a phone? | Open **View gallery** on Catalyst. The phone layout appears first on small screens. | Visitors can inspect the view most relevant to their device immediately. |
 | What did he contribute? | Open **Case study**, watch the *Drag to Sharpen* demonstration and choose **Visit live site**. | The explanation, recording and working site let visitors connect a design decision to its implementation. |
@@ -43,7 +52,7 @@ As a design lead, I want to try a complete task in a prototype and see how the i
 
 ### What changed during testing
 
-On desktop, the project index sits beside a large preview. During testing, I clicked **Explore work** and left the pointer still. As the page scrolled underneath it, Orbit could replace Catalyst before I had chosen a project. I changed the hover behavior to require pointer movement and added a browser check that Catalyst appears first.
+On desktop, the project index sits beside a large preview. During testing, I clicked **Work** and left the pointer still. As the page scrolled underneath it, Orbit could replace Catalyst before I had chosen a project. I changed the hover behavior to require pointer movement and added a browser check that Catalyst appears first.
 
 On phones, I stacked the projects and placed each project’s actions directly below its preview. Visitors who prefer reduced motion get still artwork and the same navigation.
 
@@ -59,7 +68,7 @@ I would record where each person clicked first, whether they finished without he
 
 ## Controls
 
-Use the hero arrows, three progress segments or left and right keys to change scenes. Drag the artwork to change the view. Swipe horizontally outside the drag area to switch scenes on touch screens. The small ring in the header cycles the colour theme further down the site. Audio starts muted. The footer motion toggle and scene choice persist in the browser.
+Scroll in either direction to move through the four scenes. The pointer shifts the view slightly. **Scroll to explore** takes you to the black hole. **Work** skips to the projects. On a phone, open the menu to find Work, About, Experience and Résumé. Audio starts muted. If you enable it on the homepage, a mute button appears next to the logo as you scroll. Use the pause button in the header to switch to still artwork. The browser remembers that choice.
 
 On desktop, scroll through the projects or focus the index and use the up and down arrow keys. Select a cover to view a client gallery or play a prototype. Gallery controls include zoom, arrow keys and swipe. In a prototype, H highlights controls and R restarts. Desktop and phone preview buttons preserve the current session. Escape closes the active layer.
 
@@ -71,8 +80,8 @@ Run `npm ci` once, then `npm run build` after JavaScript changes. The build prod
 
 - main.js handles navigation, the project index, Motion transitions, ScrollTrigger, case study history, résumé, clipboard and audio.
 - projects.js contains the gallery metadata and player. prototypes/orbit.js and prototypes/forma.js implement the two playable concepts.
-- scenes.js manages scene selection, gestures, rendering visibility and adaptive resolution. cosmos.js contains the Three.js renderer, light-path table, GLSL and galaxy particles.
-- The black hole uses a numerical light-path approximation and procedural disk emission. The solar corona and galaxy use artistic models. All three share one WebGL2 canvas. Reduced motion and browsers without WebGL use static frames. Run `node renders.mjs` after rebuilding the renderer to refresh those WebP files.
+- scenes.js maps scroll positions to camera movement, recalculates the journey when the timeline changes height and adjusts rendering resolution. cosmos.js contains the Three.js renderer, light-path table, GLSL and particle systems.
+- The black hole uses a numerical light-path approximation and procedural disk emission. The galaxy, supernova remnants and eclipse are artistic models. All four scenes share a WebGL2 canvas. Reduced motion and browsers without WebGL2 use still frames. Run `node renders.mjs` after rebuilding the renderer to refresh landscape and portrait WebP files.
 - public/catalyst/ contains four captures of [Catalyst Creative Agency](https://www.catalystcreativ.in/) and a silent clip of the comparison slider.
 - public/zaxis/ contains screenshots from [Z AXIS Pharmachine](https://www.zaxispharmachine.com/).
 - art.py contains the Blender source for the product illustrations.
