@@ -15,7 +15,6 @@
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
-    "@fontsource/instrument-serif": "^5.3.1",
     "@sparticuz/chromium": "^158.0.1",
     "esbuild": "^0.28.2",
     "gsap": "^3.15.1",

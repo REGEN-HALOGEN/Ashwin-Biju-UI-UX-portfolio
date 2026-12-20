@@ -19,7 +19,13 @@ for(let [w,h] of [[320,568],[375,667],[390,844],[430,932],[740,375],[768,1024],[
  
  assert(a[0]<=w&&a[1]>0&&a[2]>=0&&a[3]<w&&a[4]<w&&a[5]>0)
 }
-console.log('Responsive OK')
+const nameFonts=await $('h1 b').evaluateAll(names=>names.map(n=>{
+ const font=getComputedStyle(n)
+ return [font.fontFamily,font.fontStyle,font.fontSize]
+}))
+assert.deepEqual(nameFonts[0],nameFonts[1])
+assert.equal(nameFonts[1][1],'normal')
+console.log('Responsive layout and consistent name typography OK')
 await click('.resume');assert.equal(await $('#case-title').textContent(),'Ashwin Biju.');await click('#more');await p.waitForTimeout(120);assert(p.url().endsWith('#experience'));await p.evaluate(()=>window.scrollTo(0,0))
 await p.setViewportSize({width:390,height:844})
 await click('#next');assert.equal(await $('#title').textContent(),'Solar Eclipse')
@@ -146,6 +152,9 @@ for(const width of [390,1440]){
 }
 for(const el of await $('summary').all())await el.click()
 await p.evaluate(()=>document.querySelector('#about').scrollIntoView())
+const portrait=$('#about .portrait img')
+await portrait.evaluate(img=>img.decode())
+assert(await portrait.evaluate(img=>img.naturalWidth>=800&&img.clientWidth>0))
 const palettes = []
 for(const scene of ['eclipse','galaxy','horizon']){
  await click('#cycle-theme')
