@@ -163,14 +163,25 @@ await p.evaluate(()=>document.querySelector('#about').scrollIntoView())
 const portrait=$('#about .portrait img')
 await portrait.evaluate(img=>img.decode())
 assert(await portrait.evaluate(img=>img.naturalWidth>=800&&img.clientWidth>0))
-const travel=async (page,id,scene)=>{
- await page.evaluate(id=>document.getElementById(id).scrollIntoView({behavior:'instant'}),id)
- await page.waitForFunction(scene=>document.documentElement.dataset.scene===scene,scene)
+const travel=async (page,id,scene,phase=scene,fraction=0)=>{
+ await page.evaluate(([id,fraction])=>{
+   const stop=document.getElementById(id)
+   scrollTo({top:stop.offsetTop+fraction*stop.offsetHeight,behavior:'instant'})
+ },[id,fraction])
+ await page.waitForFunction(([scene,phase])=>{
+   const data=document.documentElement.dataset
+   return data.scene===scene&&data.phase===phase
+ },[scene,phase])
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
 }
-const journey=[['home','galaxy'],['horizon','horizon'],['work','horizon'],['nova','nova'],['about','nova'],['experience','nova'],['transit','eclipse'],['contact','eclipse']]
+const journey=[
+ ['home','galaxy'],['horizon','horizon'],['work','horizon'],
+ ['nova','nova','star'],['nova','nova','nova',.35],
+ ['about','nova'],['experience','nova'],
+ ['transit','eclipse','giant'],['transit','eclipse','eclipse',.58],['contact','eclipse']
+]
 assert.equal(await $('#space.ready').count(),0)
-for(const [id,scene] of journey)await travel(p,id,scene)
+for(const stop of journey)await travel(p,...stop)
 assert.equal(await $('.totality').evaluate(el=>getComputedStyle(el).opacity),'1')
 await travel(p,'home','galaxy')
 const startMotion=Date.now()
@@ -178,10 +189,10 @@ await p.emulateMedia({reducedMotion:'no-preference'})
 await p.waitForFunction(()=>!document.documentElement.classList.contains('still'))
 await $('#space.ready canvas').waitFor({state:'visible',timeout:15000})
 console.log('3D scene ready after enabling motion in',Date.now()-startMotion,'ms')
-for(const [id,scene] of [...journey,...journey.slice(0,-1).reverse()]){
- await travel(p,id,scene)
+for(const stop of [...journey,...journey.slice(0,-1).reverse()]){
+ await travel(p,...stop)
  await visible('#space.ready canvas')
- if(id==='contact')await p.waitForFunction(()=>getComputedStyle(document.querySelector('.totality')).opacity==='1')
+ if(stop[0]==='contact')await p.waitForFunction(()=>getComputedStyle(document.querySelector('.totality')).opacity==='1')
 }
 await click('#nav a[href="#work"]')
 await p.waitForFunction(()=>Math.abs(document.getElementById('work').getBoundingClientRect().top)<2)
@@ -223,8 +234,8 @@ await fallback.goto((process.argv[2] || pathToFileURL('public/index.html').href)
 await fallback.waitForSelector('#case[open]')
 assert.equal(await fallback.locator('#case-title').textContent(),'Catalyst Creative.')
 await fallback.click('.close')
-for(const [id,scene] of journey){
- await travel(fallback,id,scene)
+for(const stop of journey){
+ await travel(fallback,...stop)
  assert.equal(await fallback.locator('#space.ready').count(),0)
  await fallback.evaluate(async()=>{
    const img=new Image()

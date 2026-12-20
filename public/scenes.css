@@ -7,6 +7,8 @@
 :root[data-scene=horizon]{--accent:#ff9968;--art:url(0.webp);--portrait:url(0-portrait.webp)}
 :root[data-scene=nova]{--accent:#a4d8ff;--art:url(3.webp);--portrait:url(3-portrait.webp)}
 :root[data-scene=eclipse]{--accent:#ffb76e;--art:url(1.webp);--portrait:url(1-portrait.webp)}
+:root[data-phase=star]{--accent:#ffac68;--art:url(star.webp);--portrait:url(star-portrait.webp)}
+:root[data-phase=giant]{--accent:#ffcd93;--art:url(giant.webp);--portrait:url(giant-portrait.webp)}
 body{isolation:isolate}
 #space{position:fixed;inset:0;height:100dvh;z-index:-1;pointer-events:none;background:#04060b var(--art) center/cover no-repeat}
 #sky{display:block;width:100%;height:100%;opacity:0}
@@ -38,7 +40,12 @@ body{isolation:isolate}
 #pause[aria-pressed=true] svg:first-child,#pause[aria-pressed=false] svg+svg{display:none}
 
 #home,.passage,#contact{height:100svh;position:relative;overflow:clip}
-#transit{height:114svh}
+#nova{height:225svh}
+#transit{height:232svh}
+.pass-window{position:sticky;top:0;height:100svh}
+.passage .before,:root[data-phase=star] #nova .after,:root[data-phase=giant] #transit .after{display:none}
+:root[data-phase=star] #nova .before,:root[data-phase=giant] #transit .before{display:inline}
+@media(max-width:410px){.pass-window .next-stop{font-size:9px;gap:.5em}.pass-window .plate{font-size:9px;gap:6px}}
 .intro{position:absolute;left:0;right:0;top:30.5%;translate:0 -50%;text-align:center;transform-origin:center 150%}
 .eyebrow{justify-content:center;gap:1.45em;font-size:clamp(11px,.88vw,20px);letter-spacing:.19em;font-weight:400;margin-bottom:clamp(10px,1.9svh,40px);text-shadow:0 1px 10px #000}
 .eyebrow:before,.eyebrow:after{content:'';height:1px;width:4em;background:linear-gradient(90deg,transparent,#fff8)}

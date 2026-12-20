@@ -17,9 +17,9 @@ I designed and built this portfolio around two ways of exploring my work. Scroll
 | Moment | What happens on screen | Design decision |
 | --- | --- | --- |
 | Arrival | My name and role appear above a spiral galaxy. The first scroll moves into its core. | The two parts of my name separate and fade as the stars approach, leaving the centre clear for the camera move. |
-| Selected work | The light bends around a black hole. Its dark centre expands behind four projects. A second, blue-lit black hole passes on the right as the last project leaves the screen. | The bright disc moves out of the reading area so the project titles and previews take priority. |
-| About and experience | A supernova expands into the portrait. A second burst appears beside the timeline. | I moved the light to the side of the longer text and used a cooler accent for the timeline. |
-| Contact | A planet passes in front of its star. As the eclipse reaches totality, the contact links appear in the shadow. | The eclipse frames the final action. **Let’s talk** in the header takes visitors straight there. |
+| Selected work | The light bends around a black hole. Its dark centre expands behind four projects. The camera passes through the shadow as the last project leaves the screen. | The bright disc moves out of the reading area so the project titles and previews take priority. |
+| About and experience | A red supergiant grows, contracts and explodes. A shockwave runs ahead of the debris, which fades beside the timeline. | Scrolling controls the entire explosion, so visitors can pause at the moment the star collapses or retrace the blast. |
+| Contact | The camera sweeps past a banded gas giant. Its moon moves away from the cloud bands and covers the star. The contact links appear at totality. | The eclipse frames the final action. **Let’s talk** in the header takes visitors straight there. |
 
 ### Who I designed for
 
@@ -81,7 +81,7 @@ Run `npm ci` once, then `npm run build` after JavaScript changes. The build prod
 - main.js handles navigation, the project index, Motion transitions, ScrollTrigger, case study history, résumé, clipboard and audio.
 - projects.js contains the gallery metadata and player. prototypes/orbit.js and prototypes/forma.js implement the two playable concepts.
 - scenes.js maps scroll positions to camera movement, recalculates the journey when the timeline changes height and adjusts rendering resolution. cosmos.js contains the Three.js renderer, light-path table, GLSL and particle systems.
-- The black hole uses a numerical light-path approximation and procedural disk emission. The galaxy, supernova remnants and eclipse are artistic models. All four scenes share a WebGL2 canvas. Reduced motion and browsers without WebGL2 use still frames. Run `node renders.mjs` after rebuilding the renderer to refresh landscape and portrait WebP files.
+- The black hole uses a numerical light-path approximation and procedural disk emission. The galaxy, supergiant, supernova, gas giant and lunar transit are artistic models. All four scenes share a WebGL2 canvas. Reduced motion and browsers without WebGL2 use still frames. Run `node renders.mjs` after rebuilding the renderer to refresh landscape and portrait WebP files.
 - public/catalyst/ contains four captures of [Catalyst Creative Agency](https://www.catalystcreativ.in/) and a silent clip of the comparison slider.
 - public/zaxis/ contains screenshots from [Z AXIS Pharmachine](https://www.zaxispharmachine.com/).
 - art.py contains the Blender source for the product illustrations.

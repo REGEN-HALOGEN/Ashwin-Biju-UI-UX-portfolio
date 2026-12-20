@@ -29,7 +29,7 @@ function orbits() {
 const common=`
 uniform float time, stage, unit, travel, rush;
 uniform vec2 size, view, focus;
-uniform vec4 spiral, event, burst, sun, flyby;
+uniform vec4 spiral, event, burst, sun, giant, jovian, moon;
 uniform sampler2D grain;
 varying vec2 uvScreen;
 const float PI=3.14159265;
@@ -142,16 +142,57 @@ vec3 milkyWay(vec2 point){
 `
 
 const remnant=`
+// A convective photosphere contracts before the shock breaks through it.
+vec3 supergiant(vec2 p,vec3 field){
+ float r=length(p);
+ if(r>2.8)return field;
+ vec2 dir=p/max(.0001,r);
+ float age=giant.z;
+ float limb=r-1.;
+ float drift=time*.054;
+ float arc=clouds(dir*7.+drift);
+ float plume=dust(dir*28.+arc*5.+r*3.-drift);
+ float edge=limb-.055*(plume-.47);
+ float strands=clouds(dir*116.+plume*6.+r*13.);
+ float wind=pow(max(0.,arc+plume+strands-.84),4.);
+ float outer=exp(-max(0.,edge)*10.)*(.38+wind*4.);
+ vec3 halo=vec3(1.,.16,.039)*(.28*exp(-abs(edge)*2.9)+.5*outer);
+ halo+=heat(outer*exp(-abs(edge)*11.)*2.);
+ if(edge>.012)return field+halo;
+ float z=sqrt(max(.0,1.-dot(p,p)));
+ vec2 uv=p/(.64+z)+vec2(.15*drift,.0);
+ float warp=dust(uv*5.+drift);
+ float granules=dust(uv*17.+warp*4.-drift);
+ vec2 q=uv*38.+vec2(granules,warp)*6.;
+ float detail=clouds(q*4.6+3.*clouds(q+drift));
+ float convection=pow(max(0.,.88*granules+.76*warp+.54*detail-.48),2.4);
+ float lum=(.44+convection*4.8)*(.45+.72*z)+.3*detail;
+ vec3 body=heat(lum)*vec3(1.,.71,.4);
+ body+=vec3(.92,.57,.16)*pow(abs(granules+detail-.95),2.)+halo*.18;
+ body=mix(body,vec3(1.,.91,.66),age*(.55+.45*z));
+ return mix(body,field+halo,smoothstep(-.012,.012,edge));
+}
+
+// The bright front outruns the ejected material and dissipates into the remnant.
+vec3 breakout(vec2 p){
+ float r=length(p)/unit;
+ float front=burst.z;
+ float shock=abs(r-front);
+ float pulse=exp(-r*3.)*(1.+2.6*exp(-r*10.));
+ float ray=exp(-abs(p.y/unit)*176.-abs(p.x/unit)*1.8);
+ return (vec3(1.,.76,.54)*pulse+vec3(.7,.86,1.)*(ray+exp(-shock*110.)*.95))*giant.w;
+}
+
 vec3 supernova(vec2 p,float age){
  float r=max(.001,length(p));
  vec2 dir=p/r;
- vec2 gas=dir*(1.5+r*.9)+vec2(.017,-.022)*time;
+ vec2 gas=dir*(1.5+r*.9+age*.19)+vec2(.017,-.022)*time;
  float a=dust(gas*2.);
  float b=dust(p*5.+dir*2.+a*2.1);
  float filaments=dust(gas*17.+a*5.+b*3.);
- float front=r+.33*(a-.52)+.44*(b-.52)+.09*(filaments-.5);
+ float front=r+(.23+.38*age)*(a-.52)+(.22+.55*age)*(b-.52)+.13*(filaments-.5);
  float width=abs(front-.92);
- float shell=exp(-width*8.)*(.25+pow(max(0.,filaments+b-.36),3.)*3.);
+ float shell=exp(-width*(12.-age*6.))*(.25+pow(max(0.,filaments+b-.36),3.)*3.);
  float shock=exp(-abs(front-1.07)*96.)+exp(-width*47.);
  float streak=pow(clouds(dir*105.+p*2.+a)*1.27,6.);
  float halo=(.3+filaments)*(.33+streak)*exp(-r*1.65);
@@ -167,31 +208,95 @@ vec3 supernova(vec2 p,float age){
 `
 
 const eclipse=`
+// The star lights both bodies. Sample bands in rotated spherical coordinates
+// so wind, the large anticyclone and smaller eddies wrap around the limb.
+vec3 gasGiant(vec2 point,vec3 field){
+ vec2 p=turn(.29)*(point-jovian.xy)/jovian.z;
+ p.y*=1.065;
+ float r=length(p);
+ if(r>1.19)return field;
+ vec3 n=vec3(p,sqrt(max(.0,1.-r*r)));
+ vec2 towards=turn(.29)*normalize(-jovian.xy);
+ vec3 l=normalize(vec3(towards,.31-.58*sun.z));
+ float side=max(0.,dot(n,l));
+ vec3 haze=vec3(.46,.7,1.)*(.12+.88*side)*exp(-abs(r-1.)*72.);
+ haze+=vec3(1.,.72,.47)*pow(side,5.)*exp(-abs(r-1.)*20.)*.52;
+ if(r>=1.)return field+haze;
+ vec2 uv=vec2(atan(n.x,n.z),asin(n.y));
+ float spin=.06*sin(.2*time)+.36*sun.z;
+ uv.x-=spin;
+ vec2 d=(uv-vec2(.29,-.23))*vec2(3.9,7.);
+ float a=length(d);
+ float vortex=exp(-a*a*.8);
+ vec2 swirl=turn(vortex*4.5)*d;
+ uv+=(swirl-d)/vec2(3.9,7.);
+ float wind=.03*time;
+ float turbulence=dust(uv*vec2(7.,21.)+vec2(.6*wind,0.));
+ float jet=sin(34.*uv.y+.9*turbulence);
+ float fine=clouds(uv*vec2(36.,85.)+turbulence*3.+vec2(jet*wind,0.));
+ float eddies=clouds(uv*vec2(12.,36.)+vec2(turbulence,fine)*1.7);
+ float lat=uv.y+.052*(turbulence-.5)+.014*(fine-.5)+.04*(eddies-.5);
+ float flow=clouds(vec2(uv.x*.75+wind*jet,lat*104.));
+ float thread=noise(vec2(3.*uv.x,lat*420.));
+ float belts=cos(32.*lat+1.7*sin(11.*lat))*.27+.13*sin(77.*lat)+.6*flow+.29*fine;
+ vec3 cream=vec3(1.,.85,.65);
+ vec3 rust=mix(vec3(.215,.091,.068),vec3(.88,.47,.23),flow);
+ vec3 albedo=mix(rust,cream,smoothstep(.22,.61,belts));
+ albedo=mix(albedo,vec3(.32,.48,.58),smoothstep(.68,.93,belts)*.67);
+ albedo=mix(albedo,vec3(.98,.37,.13)*(.73+fine*.49),1.-smoothstep(.5,1.,a+.22*flow));
+ albedo*=.4+.46*flow+.34*fine+.21*thread;
+ float diffuse=pow(side,.66);
+ vec3 color=albedo*(vec3(1.2,1.1,1.)*diffuse+.032);
+ color+=vec3(.21,.32,.46)*pow(1.-n.z,3.)*(.08+side);
+ return mix(color,field,smoothstep(.997,1.,r))+haze;
+}
+
+// The satellite has its own world-to-screen position and apparent radius.
+// Its illuminated crescent narrows continuously on the approach to totality.
+vec3 satellite(vec2 point,vec3 field){
+ vec2 p=(point-moon.xy)/moon.z;
+ float r=length(p);
+ if(r>1.1)return field;
+ float alignment=moon.w;
+ vec2 toward=normalize(-moon.xy);
+ float lowSun=max(0.,dot(toward,p));
+ float rim=exp(-abs(r-1.)*74.);
+ vec3 glow=vec3(.98,.72,.49)*rim*(.045+.6*lowSun)*(1.-alignment);
+ if(r>=1.)return field+glow;
+ vec3 n=vec3(p,sqrt(max(.0,1.-r*r)));
+ vec2 uv=p/(n.z+.86)+view*.031+vec2(.1*sun.z,0.);
+ float rock=dust(uv*11.);
+ float crags=clouds(uv*84.+3.*rock);
+ float regolith=.23+rock*.86+.4*crags;
+ vec3 light=normalize(vec3(toward*(1.-alignment),-.4-alignment));
+ float face=max(0.,dot(n,light)+(.17*crags-.085)*(1.-alignment));
+ vec3 color=vec3(.83,.78,.71)*regolith*pow(face,.69);
+ float bounce=max(0.,dot(n,vec3(-.9,-.33,.2)));
+ color+=vec3(.57,.29,.17)*bounce*regolith*.29*(1.-sun.z);
+ color+=vec3(.033,.036,.054)*regolith*(.5+pow(1.-n.z,2.)*3.);
+ return mix(color,field,smoothstep(.996,1.,r))+glow;
+}
+
 vec3 transit(vec2 p, vec3 field){
  float r=max(.0001,length(p));
  vec2 d=p/r;
  float edge=abs(r-1.);
- vec2 offset=vec2(sun.y,-.16*sun.y+.012);
- vec2 planet=p-offset;
- float limb=length(planet)-1.066;
+ vec2 offset=moon.xy/sun.x;
+ float limb=(length(p-offset)*sun.x/moon.z-1.)*1.066;
  vec2 q=d*18.+time*.054;
  float plume=clouds(q+clouds(p*6.-time*.07)*1.4);
  float filaments=clouds(q*5.+plume*4.+r*1.7);
  float fire=pow(1.33*plume+filaments*.55,3.);
  float corona=(exp(-edge*3.4)*.88+exp(-edge*15.)*4.)*fire;
  float flash=length(d+normalize(offset));
- float light=exp(-flash*6.-edge*12.)*10.;
+ float light=exp(-flash*6.-edge*12.)*10.*moon.w;
  float atmosphere=exp(-abs(limb)*37.);
  float surface=dust(p*8.+.045*time)+.37*clouds(p*53.);
  float star=(1.-smoothstep(.97,1.,r))*(1.35+surface*surface*6.);
  vec3 color=field+heat(corona+light+star)*vec3(1.,.92,.74);
- if(limb<0.){
-   vec3 normal=normalize(vec3(planet,sqrt(max(0.,1.1364-dot(planet,planet)))));
-   vec2 uv=normal.xy/(normal.z+.8);
-   float terrain=clouds(uv*9.+view*.03)+.3*noise(uv*79.);
-   color=vec3(.029,.032,.047)*terrain*(.62+pow(1.-normal.z,2.)*4.);
- }
- return color+heat((.25+light)*atmosphere+.12*light)*vec3(1.,.91,.8);
+ if(jovian.w>0.)color=mix(color,gasGiant(p*sun.x,color),jovian.w);
+ color=satellite(p*sun.x,color);
+ return color+heat((.25+light)*atmosphere+.12*light)*vec3(1.,.91,.8)*moon.w;
 }
 `
 
@@ -203,11 +308,8 @@ const fragmentShader=common+galaxy+horizon+remnant+eclipse+`
    vec3 col=field;
    if(spiral.w>0.)col+=milkyWay(p/spiral.x)*spiral.w;
    if(event.w>0.)col=mix(col,blackHole(p/event.x,field,event.y),event.w);
-   if(flyby.w>0.){
-     vec2 q=turn(1.27)*(p-flyby.xy)/flyby.z;
-     vec3 companion=blackHole(q,field,0.);
-     col=mix(col,companion.bgr*vec3(.91,1.14,1.),flyby.w*(1.-smoothstep(3.,7.,length(q))));
-   }
+   if(giant.y>0.)col=mix(col,supergiant(p/giant.x,col),giant.y);
+   if(giant.w>0.)col+=breakout(p);
    if(burst.w>0.)col+=supernova(p/burst.x,burst.y)*burst.w;
    if(sun.w>0.)col=mix(col,transit(p/sun.x,field),sun.w);
    col+=(hash(gl_FragCoord.xy)-.5)*.027;
@@ -254,27 +356,26 @@ const positions=[
    xy*=1.-.21*event.w/max(1.,b*b);
    tint*=1.-(1.-smoothstep(1.18,1.27,b))*event.w;
  }
- if(flyby.w>0.){
-   vec2 rel=xy-flyby.xy;
-   float b=length(rel)/flyby.z;
-   xy-=rel*(.21*flyby.w/max(1.,b*b));
-   tint*=1.-(1.-smoothstep(1.18,1.27,b))*flyby.w;
- }
+ if(giant.y>0.)tint*=1.-(1.-smoothstep(.99,1.1,dist/giant.x))*giant.y;
  if(sun.w>0.){
-   float b=length(xy/sun.x-vec2(sun.y,-.16*sun.y+.012));
-   tint*=1.-(1.-smoothstep(1.067,1.1,b))*sun.w;
+   float b=length(xy-moon.xy)/moon.z;
+   vec2 rel=turn(.29)*(xy-jovian.xy)/jovian.z;
+   rel.y*=1.065;
+   tint*=1.-(1.-smoothstep(.99,1.05,length(rel)))*jovian.w*sun.w;
+   tint*=1.-(1.-smoothstep(.998,1.06,b))*sun.w;
    tint*=1.-(1.-smoothstep(1.,1.12,dist/sun.x))*sun.w;
  }
  `,
  `
  float a=position.x*6.283185;
  float z=position.y*2.-1.;
- float r=sqrt(1.-z*z)*(.56+.78*position.z);
+ float r=sqrt(1.-z*z)*(.75+.46*position.z+burst.y*(.76*position.z-.26));
+ a+=burst.y*.12*z;
  xy=vec2(cos(a),sin(a))*r*burst.x/(1.+.21*z);
  tint=mix(vec3(.36,.7,1.),vec3(1.,.42,.23),position.x);
  tint*=burst.w*(.09+.97*pow(light,7.));
  diameter=1.8+2.8*pow(light,5.);
- tail=rush*length(xy)*.045;
+ tail=(rush+1.7*giant.w)*length(xy)*.045;
  `
 ]
 function particles(uniforms,kind,count,rand){
@@ -286,7 +387,7 @@ function particles(uniforms,kind,count,rand){
  vertexShader:`
  uniform float time, stage, unit, travel, rush, density;
  uniform vec2 view,focus,size;
- uniform vec4 spiral, event, burst, sun, flyby;
+ uniform vec4 spiral, event, burst, sun, giant, jovian, moon;
  varying vec3 tint;
  varying vec2 axis;
  varying float core,extension,glare;
@@ -342,7 +443,7 @@ export function createSpace(canvas,context){
  grain.magFilter=grain.minFilter=LinearFilter
  grain.needsUpdate=true
  const uniforms={grain:{value:grain},paths:{value:orbits()}}
- for(const name of ['size','unit','view','time','stage','focus','spiral','event','burst','sun','flyby','density','travel','rush'])uniforms[name]={value:0}
+ for(const name of ['size','unit','view','time','stage','focus','spiral','event','burst','sun','giant','jovian','moon','density','travel','rush'])uniforms[name]={value:0}
  const quad=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({uniforms,vertexShader,fragmentShader,depthTest:false}))
  quad.frustumCulled=false
  scene.add(quad)
@@ -355,20 +456,22 @@ export function createSpace(canvas,context){
    const dive=ramp(0,.9,stage)
    const plunge=ramp(1.04,2.28,stage)
    const exit=ramp(2.85,3.78,stage)
-   const nova=ramp(3.45,4.85,stage)
-   const approach=ramp(3.17,3.87,stage)
-   const companion=ramp(3.15,3.51,stage)*(1-ramp(3.64,3.94,stage))
-   const echo=ramp(5.3,6.65,stage)
-   const arrival=ramp(6.2,7.84,stage)
-   const cover=ramp(7.76,8.91,stage)
+   const approach=ramp(3.37,4.02,stage)
+   const collapse=ramp(4.055,4.145,stage)
+   const ignition=ramp(4.12,4.17,stage)
+   const elapsed=Math.max(0,stage-4.135)
+   const nova=1-Math.exp(-elapsed*2.4)
+   const arrival=ramp(6.55,7.34,stage)
+   const pass=ramp(7.24,8.10,stage)
+   const cover=ramp(7.95,8.91,stage)
    const inside=ramp(1.31,2,stage)
    const disk=Math.min(w*.27,h*.39)
    const g=1-ramp(.46,.92,stage)
    const bh=ramp(.46,.82,stage)*(1-exit)
-   const gas=ramp(3.41,3.75,stage)*(1-ramp(6.41,7.26,stage))
-   const host=ramp(6.5,7.38,stage)
+   const gas=ignition*(1-ramp(4.89,6.6,stage))
+   const host=ramp(6.77,7.14,stage)
    const rim=Math.min(tall?w*.42:w*.31,h*.35)
-   const offsetX=(tall?-.13:-.32)*ramp(4.2,5.94,stage)*(1-arrival)
+   const offsetX=(tall?-.18:-.32)*ramp(4.56,5.92,stage)*(1-host)
    const offsetY=(tall?.58:.61)*(1-dive)+.5*dive
    uniforms.focus.value=[w*(.5+offsetX)+x*u*.019*(1-cover),h*(1-offsetY)+u*(y*.016*(1-cover)-cover*.026)]
    uniforms.size.value=[w,h];uniforms.unit.value=u
@@ -376,15 +479,31 @@ export function createSpace(canvas,context){
    uniforms.stage.value=stage
    uniforms.spiral.value=[disk*Math.exp(dive*2.95),mix(tall?.52:.395,.74,dive)+y*.064,(tall?.55:.2)+x*.04+dive*.53,g]
    uniforms.event.value=[Math.max(1,u*(.22*ramp(.47,1.04,stage)+plunge*(.71+.08*ramp(2,3,stage))+exit*1.55)),inside,0,bh]
-   // Pass a cooler companion as the remnant grows behind it.
-   uniforms.flyby.value=[w*(.116+.25*approach+.65*approach**3),-h*(.12+.2*approach),u*(.032+.16*approach+.14*approach**2),companion]
-   const wave=stage<5.3?nova:echo
-   const radius=stage<5.3?.05+nova*.99:.12+echo*.91
-   const fade=1-.999*ramp(4.74,5.3,stage)*(1-ramp(5.3,5.97,stage))
-   uniforms.burst.value=[u*radius,wave,0,gas*fade]
-   uniforms.sun.value=[rim*(.09+.51*arrival+.4*cover),mix(4.,.055,cover),0,host]
+   // Star, shock and debris all originate at the same point. Only the
+   // atmosphere evolves with clock time. Scrubbing controls the whole blast.
+   const pulse=ramp(4.115,4.16,stage)*(1-ramp(4.16,4.33,stage))
+   const photosphere=u*(.016+approach*(tall?.36:.29))*(1-.56*collapse)
+   uniforms.giant.value=[photosphere,ramp(3.29,3.65,stage)*(1-ignition),collapse,pulse]
+   const shell=.1+.91*nova+.16*elapsed
+   uniforms.burst.value=[u*shell,nova,.09+elapsed*3.6,gas]
+
+   // Pan past the near side of the gas giant. Keep the same moon visible
+   // from its first crossing of the cloud bands until it covers the star.
+   const sx=mix(.81,.395,ramp(7.43,8.1,stage))+.105*cover
+   const sy=mix(tall?.265:.285,.5,ramp(7.69,8.14,stage))
+   const sunRadius=rim*(.085+.105*arrival+.41*pass+.4*cover)
+   const moonRadius=mix(u*(.025+arrival*.048+pass*.061),rim*1.066,cover)
+   const planetX=.39-(tall?.33:.27)*pass-(tall?1.45:1.16)*pass**3
+   const planetR=Math.min(u,h*(tall?.68:.94))*((tall?.16:.115)+arrival*(tall?.29:.21)+pass*.41+pass**3*.29)
+   const mx=mix(.37+.16*arrival+.28*pass,.5+.055*rim/w,cover)
+   const my=mix(.47+.045*arrival+.01*pass+(tall?.082:.116)*Math.sin(Math.PI*pass),.5032,cover)
+   uniforms.focus.value[0]+=host*(sx-.5)*w
+   uniforms.focus.value[1]+=host*(.5-sy)*h
+   uniforms.jovian.value=[(planetX-sx)*w,(sy-.55-.25*pass)*h,planetR,1-ramp(7.96,8.12,stage)]
+   uniforms.moon.value=[(mx-sx)*w,(sy-my)*h,moonRadius,ramp(7.55,8.82,stage)]
+   uniforms.sun.value=[sunRadius,0,pass,host]
    uniforms.density.value=Math.min(1.45,Math.max(.76,ratio))
-   uniforms.travel.value=dive*.68+plunge*.75+stage*.038+exit*.9+nova*.47+arrival*.58+cover*.13
+   uniforms.travel.value=dive*.68+plunge*.75+stage*.038+exit*.9+nova*.47+arrival*.36+pass*.64+cover*.13
    uniforms.rush.value=speed
    layers[0].visible=g>.001
    layers[2].visible=gas>.001

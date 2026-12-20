@@ -9,7 +9,7 @@ try{
    window.c=document.createElement('canvas')
    window.draw=Cosmos.createSpace(c,c.getContext('webgl2',{alpha:false,antialias:false}))
  })
- for(const [stage,name] of [[0,'2'],[1,'0'],[4,'3'],[9,'1']]){
+ for(const [stage,name] of [[0,'2'],[1,'0'],[4,'star'],[4.355,'3'],[7.32,'giant'],[9,'1']]){
    for(const portrait of [false,true]){
      const data=await p.evaluate(([stage,portrait])=>{
        const [w,h]=portrait?[900,1700]:[1920,1152]

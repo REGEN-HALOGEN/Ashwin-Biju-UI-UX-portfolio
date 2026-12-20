@@ -21,7 +21,7 @@ export function initScenes(still){
    const end=root.scrollHeight-innerHeight
    stops=[0,$('#horizon').offsetTop,work.offsetTop,nova.offsetTop-height,nova.offsetTop,
      $('#about').offsetTop,$('#experience').offsetTop,transit.offsetTop-height*.4,
-     transit.offsetTop+height*.12,end]
+     end-height,end]
    for(let i=1;i<stops.length;i++)stops[i]=Math.max(stops[i-1]+1,stops[i])
    sync()
    dirty=true
@@ -37,6 +37,8 @@ export function initScenes(still){
    stage=i+clamp((scrollY-stops[i])/(stops[i+1]-stops[i]))
    const name=stage<.66?'galaxy':stage<3.49?'horizon':stage<7.08?'nova':'eclipse'
    if(root.dataset.scene!==name)root.dataset.scene=name
+   const phase=stage>=3.49&&stage<4.16?'star':stage>=7.08&&stage<7.98?'giant':name
+   if(root.dataset.phase!==phase)root.dataset.phase=phase
    const staticSky=still||!sky.classList.contains('ready')
    const dive=staticSky?0:ramp(0,.38,stage)
    intro.style.opacity=1-dive
@@ -45,12 +47,12 @@ export function initScenes(still){
    show(dock,staticSky?1:1-ramp(.04,.45,stage))
    sky.style.setProperty('--opening',1-ramp(0,.37,stage))
    markers.forEach((el,i)=>{
-     const start=[1,4,8][i]
-     show(el,staticSky?1:1-ramp(start+.03,start+.33,stage))
+     const start=[1,4.54,8][i]
+     show(el,staticSky?1:1-ramp(start,start+(i===1?.15:.31),stage))
    })
    const gallery=ramp(1.09,1.72,stage)*(1-ramp(3.08,3.65,stage))
-   const story=ramp(4.07,4.77,stage)*(1-ramp(6.5,7.32,stage))
-   const shade=staticSky?.88*(gallery+story):(width<height?.75:.66)*gallery+story*(.73-.42*ramp(5.56,6,stage))
+   const story=ramp(4.54,4.91,stage)*(1-ramp(6.68,7.21,stage))
+   const shade=staticSky?.88*(gallery+story):(width<height?.75:.66)*gallery+story*(.77-.44*ramp(5.45,6.05,stage))
    sky.style.setProperty('--shade',shade)
    sky.style.setProperty('--reading',story)
    const reveal=staticSky?1:ramp(8.7,8.95,stage)
