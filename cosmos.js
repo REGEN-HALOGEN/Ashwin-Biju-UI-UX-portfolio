@@ -276,20 +276,33 @@ vec3 transit(vec2 p, vec3 field){
  float edge=abs(r-1.);
  vec2 offset=moon.xy/sun.x;
  float limb=(length(p-offset)*sun.x/moon.z-1.)*1.066;
- vec2 q=d*18.+time*.054;
- float plume=clouds(q+clouds(p*6.-time*.07)*1.4);
- float filaments=clouds(q*5.+plume*4.+r*1.7);
- float fire=pow(1.33*plume+filaments*.55,3.);
- float corona=(exp(-edge*3.4)*.88+exp(-edge*15.)*4.)*fire;
+ // Keep the atmospheric edge light, even over an opaque moon.
  float flash=length(d+normalize(offset));
  float light=exp(-flash*6.-edge*12.)*10.*moon.w;
  float atmosphere=exp(-abs(limb)*37.);
- float surface=dust(p*8.+.045*time)+.37*clouds(p*53.);
- float star=(1.-smoothstep(.97,1.,r))*(1.35+surface*surface*6.);
- vec3 color=field+heat(corona+light+star)*vec3(1.,.92,.74);
- if(jovian.w>0.)color=mix(color,gasGiant(p*sun.x,color),jovian.w);
- color=satellite(p*sun.x,color);
- return color+heat((.25+light)*atmosphere+.12*light)*vec3(1.,.91,.8)*moon.w;
+ vec3 rim=heat((.25+light)*atmosphere+.12*light)*vec3(1.,.91,.8)*moon.w;
+ vec2 point=p*sun.x;
+ // Avoid shading the hidden star. Keep the original calculations in
+ // the partially transparent rims and throughout the crossfade.
+ bool behindMoon=limb<-.005;
+ vec2 planet=turn(.29)*(point-jovian.xy)/jovian.z;
+ bool behindPlanet=jovian.w==1.&&length(planet*vec2(1.,1.065))<.996;
+ vec3 color=field;
+ if(!behindMoon&&!behindPlanet){
+   vec2 q=d*18.+time*.054;
+   float plume=clouds(q+clouds(p*6.-time*.07)*1.4);
+   float filaments=clouds(q*5.+plume*4.+r*1.7);
+   float fire=pow(1.33*plume+filaments*.55,3.);
+   float corona=(exp(-edge*3.4)*.88+exp(-edge*15.)*4.)*fire;
+   float star=0.;
+   if(r<1.){
+     float surface=dust(p*8.+.045*time)+.37*clouds(p*53.);
+     star=(1.-smoothstep(.97,1.,r))*(1.35+surface*surface*6.);
+   }
+   color+=heat(corona+light+star)*vec3(1.,.92,.74);
+ }
+ if(!behindMoon&&jovian.w>0.)color=mix(color,gasGiant(point,color),jovian.w);
+ return satellite(point,color)+rim;
 }
 `
 
@@ -297,6 +310,11 @@ vec3 transit(vec2 p, vec3 field){
 const fragmentShader=common+galaxy+horizon+remnant+eclipse+`
  void main(){
    vec2 p=uvScreen*size-focus;
+   // Skip the eight background texture reads hidden by the central shadow.
+   if(event.w==1.&&event.y>.999&&length(p)<.90*event.x){
+     gl_FragColor=vec4(vec3((hash(gl_FragCoord.xy)-.5)*.027),1.);
+     return;
+   }
    vec3 field=background(p/unit);
    vec3 col=field;
    if(spiral.w>0.)col+=milkyWay(p/spiral.x)*spiral.w;

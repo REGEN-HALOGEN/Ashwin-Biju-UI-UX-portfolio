@@ -6,12 +6,15 @@ function ramp(from,to,value){
 
 export function initScenes(still,sections,updateNavigation,syncWork){
  const $=selector=>document.querySelector(selector)
+ const touch=matchMedia('(pointer:coarse)')
  const root=document.documentElement,sky=$('#space'),canvas=$('#sky')
  const intro=$('.intro'),dock=$('#home .controls'),contact=$('.totality')
  const markers=[...document.querySelectorAll('.passage .controls')]
+ const markerStages=[1,4.54,8]
  const work=$('#work'),nova=$('#nova'),transit=$('#transit')
  let width,height,stops,draw,started=false,lost=false,frame=0,dirty=true
- let stage=0,previous=0,speed=0,time=1.4,last=0,quality=1,slow=0,fast=0
+ let stage=0,previous=0,speed=0,time=1.4,last=0,nextDraw=0
+ let layoutChanged=true,scrolled=true,ratio,pixelWidth,pixelHeight
  let ranges,blocked=!!$('dialog[open]'),previousY=-1
  let aimX=0,aimY=0,x=0,y=0
 
@@ -19,27 +22,35 @@ export function initScenes(still,sections,updateNavigation,syncWork){
  function measure(){
    width=sky.clientWidth
    height=sky.clientHeight
-   const end=root.scrollHeight-innerHeight
+   // The footer fills the *visible* viewport. Its start stays fixed even as
+   // browser chrome moves, unlike scrollHeight - innerHeight during a swipe.
+   const end=$('#contact').offsetTop
+   ratio=Math.min(devicePixelRatio,1.55,Math.sqrt(2180000/(width*height)))
+   pixelWidth=Math.round(width*ratio)
+   pixelHeight=Math.round(height*ratio)
    stops=[0,$('#horizon').offsetTop,work.offsetTop,nova.offsetTop-height,nova.offsetTop,
      $('#about').offsetTop,$('#experience').offsetTop,transit.offsetTop-height*.4,
      end-height,end]
    for(let i=1;i<stops.length;i++)stops[i]=Math.max(stops[i-1]+1,stops[i])
    ranges=sections.map(el=>[el.offsetTop,el.offsetTop+el.offsetHeight])
-   sync()
+   layoutChanged=false
    dirty=true
-   request()
  }
  function show(el,opacity){
+   if(el.style.opacity===String(opacity))return
    el.style.opacity=opacity
    el.style.pointerEvents=opacity<.08?'none':''
  }
  function sync(){
+   scrolled=false
    const y=scrollY
+   if(!dirty&&y===previousY)return
    updateNavigation(y,height,stops[9],ranges)
    if(y!==previousY){
      syncWork(clamp((y-stops[2])/(stops[3]-stops[2])))
      previousY=y
    }
+   const oldStage=stage
    let i=0
    while(i<8&&y>=stops[i+1])i++
    stage=i+clamp((y-stops[i])/(stops[i+1]-stops[i]))
@@ -48,14 +59,16 @@ export function initScenes(still,sections,updateNavigation,syncWork){
    const phase=stage>=3.49&&stage<4.16?'star':stage>=7.08&&stage<7.98?'giant':name
    if(root.dataset.phase!==phase)root.dataset.phase=phase
    const staticSky=still||!sky.classList.contains('ready')
-   const dive=staticSky?0:ramp(0,.38,stage)
-   intro.style.opacity=1-dive
-   intro.style.transform='translateY('+(staticSky?0:Math.min(stage,.38)*height*.86)+'px) scale('+(1+dive*.41)+')'
-   intro.style.setProperty('--spread',dive*7+'vw')
-   show(dock,staticSky?1:1-ramp(.04,.45,stage))
-   sky.style.setProperty('--opening',1-ramp(0,.37,stage))
+   if(dirty||stage<.45||oldStage<.45){
+     const dive=staticSky?0:ramp(0,.38,stage)
+     intro.style.opacity=1-dive
+     intro.style.transform='translateY('+(staticSky?0:Math.min(stage,.38)*height*.86)+'px) scale('+(1+dive*.41)+')'
+     intro.style.setProperty('--spread',dive*7+'vw')
+     show(dock,staticSky?1:1-ramp(.04,.45,stage))
+     sky.style.setProperty('--opening',1-ramp(0,.37,stage))
+   }
    markers.forEach((el,i)=>{
-     const start=[1,4.54,8][i]
+     const start=markerStages[i]
      show(el,staticSky?1:1-ramp(start,start+(i===1?.15:.31),stage))
    })
    const gallery=ramp(1.09,1.72,stage)*(1-ramp(3.08,3.65,stage))
@@ -63,49 +76,59 @@ export function initScenes(still,sections,updateNavigation,syncWork){
    const shade=staticSky?.88*(gallery+story):(width<height?.75:.66)*gallery+story*(.77-.44*ramp(5.45,6.05,stage))
    sky.style.setProperty('--shade',shade)
    sky.style.setProperty('--reading',story)
-   const reveal=staticSky?1:ramp(8.7,8.95,stage)
-   const remaining=Math.max(0,stops[9]-y)
-   contact.style.setProperty('--rise',(staticSky?0:Math.min(height*.3,remaining*.91))+'px')
-   contact.style.setProperty('--reveal',reveal)
-   contact.style.pointerEvents=reveal<.1?'none':''
-   request()
+   if(dirty||stage>8.69||oldStage>8.69){
+     const reveal=staticSky?1:ramp(8.7,8.95,stage)
+     const remaining=Math.max(0,stops[9]-y)
+     contact.style.setProperty('--rise',(staticSky?0:Math.min(height*.3,remaining*.91))+'px')
+     contact.style.setProperty('--reveal',reveal)
+     contact.style.pointerEvents=reveal<.1?'none':''
+   }
  }
  function request(){
-   if(frame||still||lost||!draw||document.hidden||blocked)return
+   if(frame||document.hidden||blocked)return
    frame=requestAnimationFrame(paint)
+ }
+ function invalidateLayout(){
+   layoutChanged=true
+   request()
  }
  function paint(now){
    frame=0
-   if(still||lost||document.hidden||blocked)return
+   if(document.hidden||blocked)return
+   // Collect layout reads once, then apply scroll UI and draw in the same tick.
+   if(layoutChanged)measure()
+   if(scrolled||dirty)sync()
+   if(still||lost||!draw){dirty=false;return}
    const dt=now-last
-   const moving=Math.abs(stage-previous)>.0001
+   const delta=stage-previous
+   const moving=Math.abs(delta)>.00001
    const reading=(stage>=2&&stage<=3)||(stage>=5&&stage<=6.65)
    const interactive=moving||speed>.04||Math.abs(aimX-x)+Math.abs(aimY-y)>.004
-   // Stay responsive during input, but spare the GPU behind reading sections.
-   if(!dirty&&!interactive&&dt<(reading?99:40)){request();return}
+   // Never gate a scroll tick. Use deadlines to avoid uneven idle pacing on
+   // different display refresh rates.
+   const interval=reading?100:1000/30
+   if(!dirty&&!interactive&&now+.5<nextDraw){request();return}
+   nextDraw=(dirty||interactive||now-nextDraw>=interval?now:nextDraw)+interval
    last=now
    time+=Math.min(dt,85)*.001
-   // Keep the camera tied to native scrolling. Only the trails and pointer have inertia.
-   const velocity=dirty||dt>280?0:clamp(Math.abs(stage-previous)*300/Math.max(dt,1))
+   // Briefly bridge uneven touch samples. Native scrolling, links and large
+   // jumps are immediate. Snap to the exact camera position at rest.
+   const bridge=touch.matches&&!dirty&&dt<50&&moving&&Math.abs(delta)<.12
+   const camera=bridge?stage-delta*Math.exp(-dt/18):stage
+   const velocity=dirty||dt>280?0:clamp(Math.abs(camera-previous)*300/Math.max(dt,1))
    speed=Math.max(velocity,speed*Math.exp(-dt/130))
-   previous=stage
+   previous=camera
    x+=(aimX-x)*(1-Math.exp(-dt/165))
    y+=(aimY-y)*(1-Math.exp(-dt/165))
-   if(!dirty&&interactive&&dt<250){
-     slow=dt>46?slow+(dt>90?3:1):Math.max(0,slow-1)
-     fast=dt<36?fast+1:0
-     if(slow>12&&quality>.62){quality*=.86;slow=0}
-     if(fast>200&&quality<1){quality=Math.min(1,quality+.05);fast=0}
-   }
    dirty=false
-   const ratio=Math.min(devicePixelRatio,1.55,Math.sqrt(2180000/(width*height)))*quality
    try{
-     draw(stage,Math.round(width*ratio),Math.round(height*ratio),x,y,time,speed,ratio)
-     if(!sky.classList.contains('ready')){sky.classList.add('ready');sync()}
+     draw(camera,pixelWidth,pixelHeight,x,y,time,speed,ratio)
+     if(!sky.classList.contains('ready')){sky.classList.add('ready');dirty=true;sync()}
    }catch(error){
      draw=null
      sky.classList.remove('ready')
      sky.classList.add('fallback')
+     dirty=true
      sync()
      console.warn('Using still artwork',error)
      return
@@ -114,7 +137,7 @@ export function initScenes(still,sections,updateNavigation,syncWork){
  }
  function start(){
    started=true
-   const context=canvas.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'low-power'})
+   const context=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'low-power'})
    if(!context){sky.classList.add('fallback');return}
    const script=document.createElement('script')
    script.src='cosmos.js'
@@ -129,13 +152,14 @@ export function initScenes(still,sections,updateNavigation,syncWork){
      lost=true
      sky.classList.add('fallback')
      sky.classList.remove('ready')
-     sync()
+     dirty=true
+     request()
    })
    canvas.addEventListener('webglcontextrestored',()=>{
      lost=false
      sky.classList.remove('fallback')
      script.onload()
-     measure()
+     invalidateLayout()
    })
  }
  window.addEventListener('pointermove',e=>{
@@ -144,23 +168,21 @@ export function initScenes(still,sections,updateNavigation,syncWork){
    aimY=.5-e.clientY/height
  },{passive:true})
  document.addEventListener('pointerleave',()=>{aimX=aimY=0})
- window.addEventListener('scroll',sync,{passive:true})
- window.addEventListener('resize',measure)
- document.addEventListener('visibilitychange',request)
+ window.addEventListener('scroll',()=>{scrolled=true;request()},{passive:true})
+ document.addEventListener('visibilitychange',invalidateLayout)
  const dialogs=new MutationObserver(()=>{
    blocked=!!$('dialog[open]')
    if(!blocked){dirty=true;request()}
  })
  document.querySelectorAll('dialog').forEach(el=>dialogs.observe(el,{attributes:true,attributeFilter:['open']}))
- const layout=new ResizeObserver(measure)
- for(const el of document.querySelectorAll('main > *,footer,#space'))layout.observe(el)
- measure()
+ const layout=new ResizeObserver(invalidateLayout)
+ for(const el of document.querySelectorAll('main > *,#space'))layout.observe(el)
  return {setStill(value){
    still=value
    if(still){
      sky.classList.remove('ready')
      x=y=aimX=aimY=speed=0
    }else if(!started)start()
-   measure()
+   invalidateLayout()
  }}
 }

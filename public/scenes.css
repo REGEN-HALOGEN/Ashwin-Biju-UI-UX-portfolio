@@ -10,7 +10,9 @@
 :root[data-phase=star]{--accent:#ffac68;--art:url(star.webp);--portrait:url(star-portrait.webp)}
 :root[data-phase=giant]{--accent:#ffcd93;--art:url(giant.webp);--portrait:url(giant-portrait.webp)}
 body{isolation:isolate}
-#space{position:fixed;inset:0;height:100dvh;z-index:-1;pointer-events:none;background:#04060b var(--art) center/cover no-repeat}
+/* Keep the drawing surface stable when mobile browser controls slide in.
+   Only move the finished layer to centre it in the visible viewport. */
+#space{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;contain:strict;transform:translate3d(0,calc(50dvh - 50lvh),0);z-index:-1;pointer-events:none;background:#04060b var(--art) center/cover no-repeat}
 #sky{display:block;width:100%;height:100%;opacity:0}
 .ready #sky{opacity:1}
 #space.ready{background-image:none}
@@ -94,7 +96,7 @@ h2 em{font-style:normal;color:var(--accent)}
 }
 #about .label{grid-area:label;margin:0 0 clamp(20px,2vw,40px)}
 #about h2{grid-area:title;font-size:min(5.15vw,115px);margin-bottom:.5em}
-.portrait{grid-area:portrait;align-self:center;overflow:hidden;mask-image:linear-gradient(transparent,black 8%,black 81%,transparent),linear-gradient(90deg,transparent,black 12%,black 85%,transparent);mask-composite:intersect;mix-blend-mode:screen}
+.portrait{grid-area:portrait;width:100%;aspect-ratio:1122/1402;align-self:center;overflow:hidden;mask-image:linear-gradient(transparent,black 8%,black 81%,transparent),linear-gradient(90deg,transparent,black 12%,black 85%,transparent);mask-composite:intersect;mix-blend-mode:screen}
 .portrait img{display:block;width:100%;height:auto}
 .bodycopy{grid-area:text}
 .bodycopy>p:last-child{margin-bottom:0}
@@ -133,7 +135,7 @@ h2 em{font-style:normal;color:var(--accent)}
 }
 @media(max-width:1000px),(max-aspect-ratio:9/10){
  :root{--gutter:6vw;--side:6vw;--inset:max(21px,env(safe-area-inset-bottom))}
- #header{padding-block:16px}
+ #header{padding-block:16px;transition:background .5s}
  #nav{font-size:30px;gap:4px}
  .header-right{gap:10px}
  .talk{font-size:13px;height:40px;gap:.8em}

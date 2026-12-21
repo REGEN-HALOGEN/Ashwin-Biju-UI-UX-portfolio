@@ -97,6 +97,12 @@
   .project:is(:hover,:focus-visible) .axis-mobile{scale:1.09}
   .caption:hover>span:first-child{color:var(--accent)}
 }
+/* On phones the covers scroll past together. Keep their original images,
+   outlines and shadows in a single plane while the sky moves underneath. */
+@media(pointer:coarse) and (max-width:900px){
+  .project .poster img{transform:none}
+  .project-action{backdrop-filter:none;background:#0c0d15}
+}
 @media(min-width:621px) and (max-width:850px){
   .axis-desktop{width:72%;left:7%;top:10%}
   .axis-mobile{width:19%;top:12%;right:11%}

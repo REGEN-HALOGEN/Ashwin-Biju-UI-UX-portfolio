@@ -283,6 +283,48 @@ for(const stop of journey){
  })
 }
 await fallback.close()
+
+// A late portrait must not move the scroll targets. Check a touch viewport
+// with a cold image cache, then follow camera motion through an orientation change.
+const phone=await b.newPage({viewport:{width:402,height:874},deviceScaleFactor:3,isMobile:true,hasTouch:true})
+phone.on('pageerror',e=>errors.push(e.message))
+let releasePortrait
+const pendingPortrait=new Promise(resolve=>{releasePortrait=resolve})
+await phone.route('**/ashwin-biju.webp',async route=>{await pendingPortrait;await route.continue()})
+await phone.goto(process.argv[2]||pathToFileURL('public/index.html').href,{waitUntil:'domcontentloaded'})
+await phone.waitForSelector('#space.ready',{timeout:15000})
+await phone.evaluate(()=>document.fonts.ready)
+const dimensions=()=>phone.evaluate(()=>{
+ const canvas=document.getElementById('sky')
+ return [document.getElementById('contact').offsetTop,canvas.width,canvas.height]
+})
+const initial=await dimensions()
+releasePortrait()
+await travel(phone,'about','nova')
+await phone.evaluate(()=>document.querySelector('.portrait img').decode())
+assert.deepEqual(await dimensions(),initial,'Loading the portrait moved the camera stops')
+await travel(phone,'home','galaxy')
+const writes=await phone.evaluate(async()=>{
+ const sky=document.getElementById('sky')
+ const end=document.getElementById('contact').offsetTop
+ let count=0
+ const observer=new MutationObserver(records=>count+=records.length)
+ observer.observe(sky,{attributes:true,attributeFilter:['width','height']})
+ for(let step=1;step<=48;step++){
+   scrollTo({top:end*step/48,behavior:'instant'})
+   await new Promise(resolve=>requestAnimationFrame(resolve))
+ }
+ observer.disconnect()
+ return count
+})
+assert.equal(writes,0,'The canvas changed resolution during a swipe')
+await phone.waitForFunction(()=>getComputedStyle(document.querySelector('.totality')).opacity==='1')
+assert.deepEqual(await dimensions(),initial)
+await phone.setViewportSize({width:874,height:402})
+await phone.waitForFunction(()=>document.getElementById('sky').width>document.getElementById('sky').height)
+assert.deepEqual((await dimensions()).slice(1),[initial[2],initial[1]])
+await phone.close()
+console.log('Mobile camera stops, stable rendering resolution and rotation OK')
 assert.deepEqual(errors,[])
 console.log('Forward and reverse scroll, still scenes, WebGL fallback, sound, keyboard, navigation, persistence and console OK')
 }finally{if(errors.length)console.log(errors);await b.close()}
