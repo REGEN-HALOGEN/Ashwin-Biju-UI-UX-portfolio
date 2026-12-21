@@ -170,6 +170,8 @@ function openCase(id){
  <button data-next="${prev}" aria-label="Previous project, ${caseNames[prev]}"><svg class="left"><use href="#arr"/></svg>${caseNames[prev]}</button>
  <button data-next="${next}" aria-label="Next project, ${caseNames[next]}">${caseNames[next]}<svg><use href="#arr"/></svg></button>
  </nav>`
+ const mention=$('#recognition [data-mention="'+id+'"]')
+ if(mention)area.querySelector('.copy').prepend(mention.cloneNode(true))
  caseDemo($('#demo'),id)
  all('[data-next]').forEach(b=>b.onclick=()=>navigateCase(+b.dataset.next,true))
  if(!dialog.open)dialog.showModal()

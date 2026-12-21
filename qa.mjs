@@ -83,10 +83,14 @@ for(const width of [390,1440]){
  assert.match(await $('.live-link').getAttribute('href'),/catalystcreativ/)
  await escape()
  await click('[data-study="3"]')
+ await has('#case .mention',/Vedant Bhat/)
+ assert.match(await $('#case .mention a').getAttribute('href'),/7497608405784629248/)
  assert(p.url().endsWith('#project/catalyst'))
  await $('#case video').evaluate(v=>v.play())
  await click('[data-next="2"]')
  await has('#case-title',/Z AXIS/)
+ await has('#case .mention',/Vikram P Yeolekar/)
+ assert.match(await $('#case .mention a').getAttribute('href'),/7425396261798821888/)
  await p.goBack()
  await $('#case').waitFor({state:'hidden'})
  await select(2)
@@ -205,7 +209,7 @@ const travel=async (page,id,scene,phase=scene,fraction=0)=>{
 const journey=[
  ['home','galaxy'],['horizon','horizon'],['work','horizon'],
  ['nova','nova','star'],['nova','nova','nova',.35],
- ['about','nova'],['services','nova'],['experience','nova'],['faq','nova'],
+ ['about','nova'],['services','nova'],['recognition','nova'],['experience','nova'],['faq','nova'],
  ['transit','eclipse','giant'],['transit','eclipse','eclipse',.58],['contact','eclipse']
 ]
 assert.equal(await $('#space.ready').count(),0)
