@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "esbuild main.js --bundle --minify --legal-comments=inline --target=es2020 --outfile=public/site.js && esbuild cosmos.js --bundle --minify --legal-comments=inline --target=es2020 --global-name=Cosmos --outfile=public/cosmos.js",
+    "build": "esbuild main.js --bundle --minify --legal-comments=inline --target=es2020 --outfile=public/site.js && esbuild cosmos.js --bundle --minify --legal-comments=inline --target=es2020 --global-name=Cosmos --outfile=public/cosmos.js && esbuild prototypes/orbit.js --bundle --minify --target=es2020 --global-name=Orbit --outfile=public/orbit.js",
     "test": "node qa.mjs"
   },
   "keywords": [],
@@ -17,9 +17,6 @@
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@sparticuz/chromium": "^158.0.1",
     "esbuild": "^0.28.2",
-    "gsap": "^3.15.1",
-    "motion": "^15.0.3",
-    "playwright-core": "^1.66.1",
-    "three": "^0.187.0"
+    "playwright-core": "^1.66.1"
   }
 }

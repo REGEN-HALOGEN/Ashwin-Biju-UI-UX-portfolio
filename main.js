@@ -1,39 +1,54 @@
-import {gsap} from 'gsap'
-import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {initScenes} from './scenes.js'
 import {play, openViewer, caseDemo} from './projects.js'
-import {animate,stagger,inView} from 'motion'
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
-const reduced=matchMedia('(prefers-reduced-motion:reduce)'),ease=[.22,1,.36,1]
+const reduced=matchMedia('(prefers-reduced-motion:reduce)'),ease='cubic-bezier(.22,1,.36,1)'
 const root=document.documentElement,header=$('#header'),menu=$('.menu')
 let still=reduced.matches
 try{if(localStorage.getItem('ashwin-static')==='true')still=true}catch{}
+function reveal(el,y,duration,delay=0){
+ if(!still)el.animate([{opacity:0,transform:'translateY('+y+'px)'},{opacity:1,transform:'translateY(0)'}],
+   {duration,delay,easing:ease,fill:'backwards'})
+}
 function setMenu(show){
  header.classList.toggle('open',show);menu.setAttribute('aria-expanded',show)
- if(show&&!still) animate('#nav a',{opacity:[0,1],y:[12,0]},{delay:stagger(.055),duration:.4,ease})
+ if(show)all('#nav a').forEach((el,i)=>reveal(el,12,400,i*55))
 }
 menu.onclick=()=>setMenu(!header.classList.contains('open'))
 document.addEventListener('click',e=>{if(!e.target.closest('.menu'))setMenu(false)})
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('open')){setMenu(false);menu.focus()}})
 const tabs=all('#nav a:not(.resume)'),sections=tabs.map(t=>$(t.hash))
-function sync(){
- header.classList.toggle('solid',scrollY>50)
- header.style.setProperty('--progress', Math.max(0,scrollY)/Math.max(1,root.scrollHeight-innerHeight))
- const active=sections.findIndex(s=>s.getBoundingClientRect().top<=innerHeight*.43&&s.getBoundingClientRect().bottom>innerHeight*.43)
- tabs.forEach((a,i)=>a.classList.toggle('active',i===active))
+const progress=$('.progress')
+let selected=-1
+function updateNavigation(y,height,end,ranges){
+ header.classList.toggle('solid',y>50)
+ progress.style.transform='scaleX('+Math.min(1,Math.max(0,y)/Math.max(1,end))+')'
+ const cursor=y+height*.43
+ const next=ranges.findIndex(([top,bottom])=>top<=cursor&&bottom>cursor)
+ if(selected!==next){
+   selected=next
+   tabs.forEach((a,i)=>a.classList.toggle('active',i===selected))
+ }
 }
-window.addEventListener('scroll',sync,{passive:true});sync()
-if(!still){
- animate('h1 b',{opacity:[0,1],y:[52,0],filter:['blur(9px)','blur(0px)']},{delay:stagger(.085),duration:.92,ease})
- animate('.entry',{opacity:[0,1],y:[18,0]},{delay:stagger(.1,{startDelay:.09}),duration:.88,ease})
-}
+all('h1 b').forEach((el,i)=>reveal(el,38,740,i*75))
+all('.entry').forEach((el,i)=>reveal(el,18,700,80+i*90))
 const cards=all('.project-card')
-inView('.reveal',element=>{
- if(still)return
- const index=cards.indexOf(element)
- const delay=innerWidth>850&&index>=0?index*.085:0
- animate(element,{opacity:[0,1],y:[index>=0?42:24,0]},{delay,duration:.82,ease})
-},{margin:'0px 0px -3% 0px'})
+if(!still){
+ const observer=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries)if(isIntersecting){
+     observer.unobserve(target)
+     reveal(target,24,820)
+   }
+ },{rootMargin:'0px 0px -3% 0px'})
+ all('.reveal').forEach(el=>observer.observe(el))
+}
+// Native lazy loading can fetch the whole sticky stack on the first frame.
+// Start previews together during the approach so hover changes stay instant.
+const previews=new IntersectionObserver(entries=>{
+ if(!entries.some(e=>e.isIntersecting))return
+ previews.disconnect()
+ for(const img of all('.poster img[data-src]'))img.src=img.dataset.src
+},{rootMargin:'85% 0px'})
+previews.observe($('#work'))
 for (const card of cards){
  const poster=card.querySelector('.poster')
  const caption=card.querySelector('.caption')
@@ -51,8 +66,8 @@ for (const card of cards){
   poster.style.removeProperty('--pitch')
  }
 }
-all('details').forEach(item=>item.ontoggle=()=>{if(item.open&&!still)animate(item.querySelector('.history'),{opacity:[0,1],y:[-7,0]},{duration:.46,ease})})
-let audio,gain,sounding=false,waveMotion
+all('details').forEach(item=>item.ontoggle=()=>{if(item.open)reveal(item.querySelector('.history'),-7,460)})
+let audio,gain,sounding=false,waveMotion=[],suspendTimer
 async function toggleSound(){
  try{
  if(!audio){
@@ -63,7 +78,9 @@ async function toggleSound(){
   o.frequency.value=hz;amp.gain.value=.18/(j+1);o.connect(amp);amp.connect(gain);lfo.frequency.value=.039+j*.014;amount.gain.value=.11/(j+1);lfo.connect(amount);amount.connect(amp.gain);lfo.start();o.start()
  }
  }
+ clearTimeout(suspendTimer)
  await audio.resume();sounding=!sounding
+ if(!sounding)suspendTimer=setTimeout(()=>{if(!sounding)audio.suspend()},900)
  gain.gain.setTargetAtTime(sounding?.32:0,audio.currentTime,sounding?.6:.12)
  $('#mute').hidden=!sounding
  $('#sound-label').textContent=sounding?'Sound on':'Sound off'
@@ -71,12 +88,13 @@ async function toggleSound(){
  }catch{$('#sound-label').textContent='Audio unavailable'}
 }
 function updateWave(){
- waveMotion?.cancel()
- if(sounding&&!still)waveMotion=animate('.wave i',{scaleY:[.4,1,.46,1.2,.4]},{duration:1.5,delay:stagger(.12),repeat:Infinity})
+ waveMotion.forEach(a=>a.cancel())
+ waveMotion=sounding&&!still?all('.wave i').map((el,i)=>el.animate(
+   [.4,1,.46,1.2,.4].map(v=>({transform:'scaleY('+v+')'})),
+   {duration:1500,delay:i*120,iterations:Infinity})):[]
 }
 $('#sound').onclick=toggleSound
 $('#mute').onclick=toggleSound
-const space=initScenes(still)
 function setStill(value){
  still=value;root.classList.toggle('still',value)
  const pause=$('#pause')
@@ -91,7 +109,6 @@ reduced.onchange=()=>{
  try{paused=localStorage.getItem('ashwin-static')==='true'}catch{}
  setStill(reduced.matches||paused)
 }
-setStill(still)
 const dialog=$('#case'),area=$('#case-body')
 const caseNames=['Orbit','Kesarā','Z AXIS','Catalyst Creative']
 const copy=[
@@ -118,7 +135,7 @@ function filterWork(group){
    el.hidden=cards[k].hidden=!visibleProjects.includes(k)
  })
  preview(visibleProjects[0])
- ScrollTrigger.refresh()
+ lastIndex=-1
 }
 filters.forEach(button=>button.onclick=()=>filterWork(button.dataset.filter))
 function preview(index){
@@ -144,19 +161,17 @@ directory.forEach((button,k)=>{
    directory[visibleProjects[(visibleProjects.indexOf(k)+(e.key==='ArrowDown'?1:-1)+length)%length]].focus()
  }
 })
-gsap.registerPlugin(ScrollTrigger)
-ScrollTrigger.create({
- trigger:'#work',start:'top top',end:'bottom bottom',
- onUpdate(self){
-   if(!showcase.matches||dialog.open||document.querySelector('dialog[open]'))return
-   const count=visibleProjects.length
-   const k=visibleProjects[Math.min(count-1,Math.floor(self.progress*count))]
-   if(self.lastIndex!==k){
-     self.lastIndex=k
-     if(!cards[active].contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))preview(k)
-   }
- }
-})
+let lastIndex=-1
+function syncWork(fraction){
+ if(!showcase.matches||document.querySelector('dialog[open]'))return
+ const count=visibleProjects.length
+ const k=visibleProjects[Math.min(count-1,Math.floor(fraction*count))]
+ if(lastIndex===k)return
+ lastIndex=k
+ if(!cards[active].contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))preview(k)
+}
+const space=initScenes(still,sections,updateNavigation,syncWork)
+setStill(still)
 function openCase(id){
  const [type,lead,description]=copy[id]
  const position=order.indexOf(id)
@@ -177,7 +192,7 @@ function openCase(id){
  if(!dialog.open)dialog.showModal()
  $('.close').focus({preventScroll:true})
  dialog.scrollTop=0
- if(!still)animate(area,{opacity:[0,1],y:[26,0]},{duration:.5,ease})
+ reveal(area,26,500)
 }
 function navigateCase(id,replace=false){
  const hash='#project/'+slugs[id]
@@ -279,7 +294,7 @@ all('.resume').forEach(a=>a.onclick=e=>{
  area.querySelector('h2').insertAdjacentHTML('afterend','<div class="cv-links"><a class="cta" href="Ashwin_Biju_UI_UX_Resume.pdf" download>Download CV <svg><use href="#download"/></svg></a><a href="Ashwin_Biju_UI_UX_Resume.pdf" target="_blank" rel="noopener">View PDF <svg><use href="#ne"/></svg></a></div>')
  $('#more').onclick=()=>dialog.close()
  dialog.showModal();dialog.scrollTop=0
- if(!still)animate(dialog,{opacity:[0,1],y:[25,0]},{duration:.4,ease})
+ reveal(dialog,25,400)
 })
 
 // Use real project examples to show what each service delivers.
@@ -305,7 +320,7 @@ function chooseService(index){
    const radius=23+index*3+Math.abs(10-k)*2.9
    return '<ellipse cx="160" cy="110" rx="'+(104+16*Math.cos(k*.28+index))+'" ry="'+radius+'" transform="rotate('+angle+' 160 110)" />'
  }).join('')
- if(!still)animate(paths,{opacity:[0,1],scale:[.78,1]},{duration:.55,ease})
+ if(!still)paths.animate([{opacity:0,transform:'scale(.78)'},{opacity:1,transform:'scale(1)'}],{duration:550,easing:ease})
 }
 choices.forEach((b,i)=>b.onclick=()=>chooseService(i))
 chooseService(0)

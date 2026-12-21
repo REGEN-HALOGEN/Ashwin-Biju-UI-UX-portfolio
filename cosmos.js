@@ -1,27 +1,20 @@
-import { WebGLRenderer, OrthographicCamera, Scene, PlaneGeometry, Mesh, ShaderMaterial,
-  DataTexture, RedFormat, HalfFloatType, DataUtils, LinearFilter, RepeatWrapping,
-  BufferGeometry, Float32BufferAttribute, Points, AdditiveBlending } from 'three'
-
 // Integrate light paths once. Each row is the inverse distance along a ray,
 // parameterised by angle around the hole. Units are shadow radii.
 function orbits() {
-  const width=320, height=2048, paths=new Uint16Array(width*height)
+  const width=320, height=2048, paths=new Float32Array(width*height)
   const h=2*Math.PI/(width-1)
   for(let y=0;y<height;y++) {
     const b=10*(y+.5)/height
     let prev=0,u=h/b
     for(let x=1;x<width;x++) {
-      paths[y*width+x]=DataUtils.toHalfFloat(Math.min(4,Math.max(0,u)))
+      paths[y*width+x]=Math.min(4,Math.max(0,u))
       if(u<=0) break
       const next=2*u-prev+h*h*(u*u/Math.sqrt(3)-u)
       prev=u
       u=Math.min(4,next)
     }
   }
-  const t=new DataTexture(paths,width,height,RedFormat,HalfFloatType)
-  t.minFilter=t.magFilter=LinearFilter
-  t.needsUpdate=true
-  return t
+  return {width,height,paths}
 }
 
 // The camera follows a continuous path in section units. All passes share the
@@ -318,7 +311,10 @@ const fragmentShader=common+galaxy+horizon+remnant+eclipse+`
 
 const vertexShader=`
 varying vec2 uvScreen;
-void main(){uvScreen=uv;gl_Position=vec4(position.xy,0.,1.);}
+void main(){
+ uvScreen=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+ gl_Position=vec4(uvScreen*2.-1.,0.,1.);
+}
 `
 
 // One population inhabits the galaxy, one streams past the camera and
@@ -378,13 +374,9 @@ const positions=[
  tail=(rush+1.7*giant.w)*length(xy)*.045;
  `
 ]
-function particles(uniforms,kind,count,rand){
- const geometry=new BufferGeometry()
- const coords=new Float32Array(count*3)
- for(let i=0;i<coords.length;i++)coords[i]=rand()
- geometry.setAttribute('position',new Float32BufferAttribute(coords,3))
- const material=new ShaderMaterial({uniforms,transparent:true,depthTest:false,depthWrite:false,blending:AdditiveBlending,
- vertexShader:`
+function particleVertex(kind){
+ return `
+ layout(location=0) in vec3 position;
  uniform float time, stage, unit, travel, rush, density;
  uniform vec2 view,focus,size;
  uniform vec4 spiral, event, burst, sun, giant, jovian, moon;
@@ -406,8 +398,9 @@ function particles(uniforms,kind,count,rand){
  gl_Position=vec4(2.*(xy+focus)/size-1.,0.,1.);
  gl_PointSize=ceil(core*(1.+flare*8.)+tail);
  if(max(tint.r,tint.b)<.007)gl_Position.x=3.;
- }`,
- fragmentShader:`
+ }`
+}
+const particleFragment=`
  varying vec3 tint;
  varying vec2 axis;
  varying float core,extension,glare;
@@ -418,10 +411,53 @@ function particles(uniforms,kind,count,rand){
  float v=exp(-d*d*13.);
  if(glare>.5)v+=.36*exp(-d*1.2)+.35*exp(-min(abs(u.x),abs(u.y))*2.4-d*.6);
  gl_FragColor=vec4(tint,v);
- }`})
- const points=new Points(geometry,material)
- points.frustumCulled=false
- return points
+ }`
+
+// All four passes use the same uniforms. Link the programs once and cache
+// locations, vertex buffers and texture bindings for this canvas.
+function program(gl,vertex,fragment){
+ const handle=gl.createProgram()
+ function attach(type,source,preamble){
+   const shader=gl.createShader(type)
+   gl.shaderSource(shader,'#version 300 es\nprecision highp float;\n'+preamble+'\n'+source)
+   gl.compileShader(shader)
+   gl.attachShader(handle,shader)
+   gl.deleteShader(shader)
+ }
+ attach(gl.VERTEX_SHADER,vertex,'#define varying out')
+ attach(gl.FRAGMENT_SHADER,fragment,'#define varying in\n#define texture2D texture\nout vec4 pixel;\n#define gl_FragColor pixel')
+ gl.linkProgram(handle)
+ return handle
+}
+
+function bindPass(gl,handle,uniforms){
+ if(!gl.getProgramParameter(handle,gl.LINK_STATUS)){
+   throw Error(gl.getAttachedShaders(handle).map(s=>gl.getShaderInfoLog(s)).join(' ')||gl.getProgramInfoLog(handle))
+ }
+ gl.useProgram(handle)
+ const setters=[]
+ for(let i=0,n=gl.getProgramParameter(handle,gl.ACTIVE_UNIFORMS);i<n;i++){
+   const {name,type}=gl.getActiveUniform(handle,i)
+   const loc=gl.getUniformLocation(handle,name)
+   if(type===gl.SAMPLER_2D){gl.uniform1i(loc,name==='paths'?1:0);continue}
+   const set=type===gl.FLOAT?gl.uniform1f:type===gl.FLOAT_VEC2?gl.uniform2fv:gl.uniform4fv
+   setters.push(()=>set.call(gl,loc,uniforms[name]))
+ }
+ return ()=>{
+   gl.useProgram(handle)
+   for(const set of setters)set()
+ }
+}
+
+function texture(gl,slot,format,width,height,type,data){
+ gl.activeTexture(gl.TEXTURE0+slot)
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+ const wrap=slot===0?gl.REPEAT:gl.CLAMP_TO_EDGE
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap)
+ gl.texImage2D(gl.TEXTURE_2D,0,format,width,height,0,gl.RED,type,data)
 }
 
 const mix=(a,b,t)=>a+(b-a)*t
@@ -430,27 +466,39 @@ function ramp(a,b,x){
  return k*k*(3-2*k)
 }
 
-export function createSpace(canvas,context){
- const renderer=new WebGLRenderer({canvas,context,alpha:false,antialias:false})
- renderer.debug.onShaderError=(_,program,v,f)=>{throw Error(context.getShaderInfoLog(f)||context.getShaderInfoLog(v))}
- const scene=new Scene(),camera=new OrthographicCamera(-1,1,1,-1,0,2)
+export function createSpace(canvas,gl){
+ const surface=program(gl,vertexShader,fragmentShader)
+ const stars=positions.map((_,i)=>program(gl,particleVertex(i),particleFragment))
  let seed=418
  const rand=()=>(seed=seed*16807%2147483647)/2147483647
  const bytes=new Uint8Array(512*512)
  for(let i=0;i<bytes.length;i++)bytes[i]=rand()*256
- const grain=new DataTexture(bytes,512,512,RedFormat)
- grain.wrapS=grain.wrapT=RepeatWrapping
- grain.magFilter=grain.minFilter=LinearFilter
- grain.needsUpdate=true
- const uniforms={grain:{value:grain},paths:{value:orbits()}}
- for(const name of ['size','unit','view','time','stage','focus','spiral','event','burst','sun','giant','jovian','moon','density','travel','rush'])uniforms[name]={value:0}
- const quad=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({uniforms,vertexShader,fragmentShader,depthTest:false}))
- quad.frustumCulled=false
- scene.add(quad)
- const layers=[88000,6500,18000].map((count,i)=>particles(uniforms,i,count,rand))
- scene.add(...layers)
+ texture(gl,0,gl.R8,512,512,gl.UNSIGNED_BYTE,bytes)
+ const table=orbits()
+ texture(gl,1,gl.R16F,table.width,table.height,gl.FLOAT,table.paths)
+ const uniforms={}
+ const background=bindPass(gl,surface,uniforms)
+ const layers=[88000,6500,18000].map((count,i)=>{
+   const coords=new Float32Array(count*3)
+   for(let j=0;j<coords.length;j++)coords[j]=rand()
+   const vao=gl.createVertexArray()
+   gl.bindVertexArray(vao)
+   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+   gl.bufferData(gl.ARRAY_BUFFER,coords,gl.STATIC_DRAW)
+   gl.enableVertexAttribArray(0)
+   gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
+   const bind=bindPass(gl,stars[i],uniforms)
+   return tall=>{
+     bind()
+     gl.bindVertexArray(vao)
+     gl.drawArrays(gl.POINTS,0,tall?Math.floor(count*.55):count)
+   }
+ })
+ gl.blendFunc(gl.SRC_ALPHA,gl.ONE)
  return function draw(stage,w,h,x,y,t,speed=0,ratio=1){
-   if(w!==canvas.width||h!==canvas.height)renderer.setSize(w,h,false)
+   if(w!==canvas.width)canvas.width=w
+   if(h!==canvas.height)canvas.height=h
+   gl.viewport(0,0,w,h)
    const u=Math.min(w,h)
    const tall=w/h<.96
    const dive=ramp(0,.9,stage)
@@ -473,19 +521,19 @@ export function createSpace(canvas,context){
    const rim=Math.min(tall?w*.42:w*.31,h*.35)
    const offsetX=(tall?-.18:-.32)*ramp(4.56,5.92,stage)*(1-host)
    const offsetY=(tall?.58:.61)*(1-dive)+.5*dive
-   uniforms.focus.value=[w*(.5+offsetX)+x*u*.019*(1-cover),h*(1-offsetY)+u*(y*.016*(1-cover)-cover*.026)]
-   uniforms.size.value=[w,h];uniforms.unit.value=u
-   uniforms.view.value=[x,y];uniforms.time.value=t
-   uniforms.stage.value=stage
-   uniforms.spiral.value=[disk*Math.exp(dive*2.95),mix(tall?.52:.395,.74,dive)+y*.064,(tall?.55:.2)+x*.04+dive*.53,g]
-   uniforms.event.value=[Math.max(1,u*(.22*ramp(.47,1.04,stage)+plunge*(.71+.08*ramp(2,3,stage))+exit*1.55)),inside,0,bh]
+   uniforms.focus=[w*(.5+offsetX)+x*u*.019*(1-cover),h*(1-offsetY)+u*(y*.016*(1-cover)-cover*.026)]
+   uniforms.size=[w,h];uniforms.unit=u
+   uniforms.view=[x,y];uniforms.time=t
+   uniforms.stage=stage
+   uniforms.spiral=[disk*Math.exp(dive*2.95),mix(tall?.52:.395,.74,dive)+y*.064,(tall?.55:.2)+x*.04+dive*.53,g]
+   uniforms.event=[Math.max(1,u*(.22*ramp(.47,1.04,stage)+plunge*(.71+.08*ramp(2,3,stage))+exit*1.55)),inside,0,bh]
    // Star, shock and debris all originate at the same point. Only the
    // atmosphere evolves with clock time. Scrubbing controls the whole blast.
    const pulse=ramp(4.115,4.16,stage)*(1-ramp(4.16,4.33,stage))
    const photosphere=u*(.016+approach*(tall?.36:.29))*(1-.56*collapse)
-   uniforms.giant.value=[photosphere,ramp(3.29,3.65,stage)*(1-ignition),collapse,pulse]
+   uniforms.giant=[photosphere,ramp(3.29,3.65,stage)*(1-ignition),collapse,pulse]
    const shell=.1+.91*nova+.16*elapsed
-   uniforms.burst.value=[u*shell,nova,.09+elapsed*3.6,gas]
+   uniforms.burst=[u*shell,nova,.09+elapsed*3.6,gas]
 
    // Pan past the near side of the gas giant. Keep the same moon visible
    // from its first crossing of the cloud bands until it covers the star.
@@ -497,17 +545,21 @@ export function createSpace(canvas,context){
    const planetR=Math.min(u,h*(tall?.68:.94))*((tall?.16:.115)+arrival*(tall?.29:.21)+pass*.41+pass**3*.29)
    const mx=mix(.37+.16*arrival+.28*pass,.5+.055*rim/w,cover)
    const my=mix(.47+.045*arrival+.01*pass+(tall?.082:.116)*Math.sin(Math.PI*pass),.5032,cover)
-   uniforms.focus.value[0]+=host*(sx-.5)*w
-   uniforms.focus.value[1]+=host*(.5-sy)*h
-   uniforms.jovian.value=[(planetX-sx)*w,(sy-.55-.25*pass)*h,planetR,1-ramp(7.96,8.12,stage)]
-   uniforms.moon.value=[(mx-sx)*w,(sy-my)*h,moonRadius,ramp(7.55,8.82,stage)]
-   uniforms.sun.value=[sunRadius,0,pass,host]
-   uniforms.density.value=Math.min(1.45,Math.max(.76,ratio))
-   uniforms.travel.value=dive*.68+plunge*.75+stage*.038+exit*.9+nova*.47+arrival*.36+pass*.64+cover*.13
-   uniforms.rush.value=speed
-   layers[0].visible=g>.001
-   layers[2].visible=gas>.001
-   for(const l of layers)l.geometry.setDrawRange(0,Math.floor(l.geometry.attributes.position.count*(tall?.55:1)))
-   renderer.render(scene,camera)
+   uniforms.focus[0]+=host*(sx-.5)*w
+   uniforms.focus[1]+=host*(.5-sy)*h
+   uniforms.jovian=[(planetX-sx)*w,(sy-.55-.25*pass)*h,planetR,1-ramp(7.96,8.12,stage)]
+   uniforms.moon=[(mx-sx)*w,(sy-my)*h,moonRadius,ramp(7.55,8.82,stage)]
+   uniforms.sun=[sunRadius,0,pass,host]
+   uniforms.density=Math.min(1.45,Math.max(.76,ratio))
+   uniforms.travel=dive*.68+plunge*.75+stage*.038+exit*.9+nova*.47+arrival*.36+pass*.64+cover*.13
+   uniforms.rush=speed
+   gl.disable(gl.BLEND)
+   background()
+   gl.bindVertexArray(null)
+   gl.drawArrays(gl.TRIANGLES,0,3)
+   gl.enable(gl.BLEND)
+   if(g>.001)layers[0](tall)
+   layers[1](tall)
+   if(gas>.001)layers[2](tall)
  }
 }

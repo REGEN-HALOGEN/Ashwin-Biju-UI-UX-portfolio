@@ -80,12 +80,13 @@ On desktop, scroll through the projects or focus the index and use the up and do
 
 Open public/index.html in a modern browser or serve the public folder with a static web server. Vercel builds the site with `npm run build` and publishes only the public directory.
 
-Run `npm ci` once, then `npm run build` after JavaScript changes. The build produces public/site.js and public/cosmos.js. Edit markup and CSS directly in public/. Run `npm test` for Chromium checks or `node qa.mjs https://your-host.example/` against a hosted copy. Set CHROME_PATH if the installed browser is outside the locations checked in browser.mjs.
+Run `npm ci` once, then `npm run build` after JavaScript changes. The build produces public/site.js, public/cosmos.js and public/orbit.js. Edit markup and CSS directly in public/. Run `npm test` for Chromium checks or `node qa.mjs https://your-host.example/` against a hosted copy. Set CHROME_PATH if the installed browser is outside the locations checked in browser.mjs.
 
-- main.js handles navigation, the project index, Motion transitions, ScrollTrigger, case study history, résumé, clipboard and audio.
-- projects.js contains the gallery metadata and player. The Orbit concept lives in prototypes/orbit.js. The Kesarā export loads on demand in a sandboxed frame from public/kesara/index.html. Its desktop and phone previews are separate so viewing the work list does not load the full prototype.
-- scenes.js maps scroll positions to camera movement, recalculates the journey when the timeline changes height and adjusts rendering resolution. cosmos.js contains the Three.js renderer, light-path table, GLSL and particle systems.
+- main.js handles navigation, the project index, Web Animations, scroll-driven previews, case study history, résumé, clipboard and audio.
+- projects.js contains the gallery metadata and player. The Orbit concept lives in prototypes/orbit.js. Its script and stylesheet load on first use. The Kesarā export loads on demand in a sandboxed frame from public/kesara/index.html. Its desktop and phone previews are separate so viewing the work list does not load the full prototype.
+- scenes.js maps scroll positions to camera movement, recalculates the journey when the timeline changes height and adjusts rendering resolution. cosmos.js contains the native WebGL2 renderer, light-path table, GLSL and particle systems.
 - The black hole uses a numerical light-path approximation and procedural disk emission. The galaxy, supergiant, supernova, gas giant and lunar transit are artistic models. All four scenes share a WebGL2 canvas. Reduced motion and browsers without WebGL2 use still frames. Run `node renders.mjs` after rebuilding the renderer to refresh landscape and portrait WebP files.
+- public/preview/ contains small WebP copies of project artwork and the opening galaxy. The work grid requests previews as it approaches the viewport. Keep the original captures for gallery zoom. The animated hero uses the small galaxy preview until WebGL is ready. Motion-disabled visits use full-size stills.
 - public/catalyst/ contains four captures of [Catalyst Creative Agency](https://www.catalystcreativ.in/) and a silent clip of the comparison slider.
 - public/zaxis/ contains screenshots from [Z AXIS Pharmachine](https://www.zaxispharmachine.com/).
 - Inter is used for navigation, section headings and reading text. The hero retains Manrope and IBM Plex Mono. The corresponding font licenses are included in public/.

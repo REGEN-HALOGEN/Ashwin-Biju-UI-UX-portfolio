@@ -1,4 +1,42 @@
-import { mountOrbit } from './prototypes/orbit.js'
+let orbitBundle
+function loadOrbit(){
+  if(!orbitBundle){
+    const css=document.createElement('link')
+    css.rel='stylesheet'
+    css.href='orbit.css'
+    const script=document.createElement('script')
+    script.src='orbit.js'
+    const load=el=>new Promise((resolve,reject)=>{
+      el.onload=resolve
+      el.onerror=reject
+      document.head.append(el)
+    })
+    orbitBundle=Promise.all([load(css),load(script)]).catch(error=>{
+      orbitBundle=undefined
+      css.remove()
+      script.remove()
+      throw error
+    })
+  }
+  return orbitBundle
+}
+function mountOrbit(container){
+  let active=true,dispose
+  container.innerHTML='<p class="loading-app" role="status">Loading Orbit…</p>'
+  loadOrbit().then(()=>{
+    if(!active)return
+    container.replaceChildren()
+    dispose=window.Orbit.mountOrbit(container)
+  }).catch(()=>{
+    if(active)container.innerHTML='<p class="loading-app" role="alert">Couldn’t load Orbit. Choose Restart to try again.</p>'
+  })
+  return ()=>{
+    active=false
+    dispose?.()
+    container.replaceChildren()
+  }
+}
+
 // Keep the supplied store isolated from portfolio styles and navigation.
 function mountKesara(container) {
   const frame=document.createElement('iframe')

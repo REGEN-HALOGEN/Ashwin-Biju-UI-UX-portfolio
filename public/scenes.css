@@ -14,6 +14,12 @@ body{isolation:isolate}
 #sky{display:block;width:100%;height:100%;opacity:0}
 .ready #sky{opacity:1}
 #space.ready{background-image:none}
+@media(prefers-reduced-motion:no-preference){
+ html[data-scene=galaxy]:not(.still) #space:not(.ready,.fallback){background-image:url(preview/dawn.webp)}
+ @media(max-aspect-ratio:95/100){
+  html[data-scene=galaxy]:not(.still) #space:not(.ready,.fallback){background-image:url(preview/dawn-phone.webp)}
+ }
+}
 #space:before,#space:after,.vignette,.vignette:before{content:'';position:absolute;inset:0}
 #space:before{z-index:1;background:radial-gradient(ellipse 44% 20% at 52% 34%,#030710ba,transparent),linear-gradient(transparent 25%,#0508125e 40%,transparent 53%);opacity:var(--opening,1)}
 #space:after{background:#03060c;opacity:var(--shade)}
@@ -29,7 +35,7 @@ body{isolation:isolate}
 .resume svg{color:var(--accent)}
 .mark img{width:clamp(48px,4.2vw,82px)}
 .talk{gap:1.3em;height:3.15em;font-size:clamp(14px,1vw,18px);text-shadow:none}
-.progress{position:absolute;top:0;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;scale:var(--progress,0) 1}
+.progress{position:absolute;top:0;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
 .header-right{gap:16px}
 #pause{border-radius:50%;width:42px;height:42px;display:grid;place-items:center;color:var(--soft)}
 #mute{display:none;position:absolute;left:calc(var(--side) + clamp(48px,4.2vw,82px) + 10px);width:40px;height:40px;color:var(--accent);border-radius:50%}

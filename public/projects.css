@@ -141,6 +141,7 @@
 #exit-player svg,#exit-viewer svg{rotate:45deg;width:23px;height:23px}
 #exit-player,#exit-viewer{border:1px solid var(--line);border-radius:50%}
 .stage{min-height:0;min-width:0;display:grid;place-items:center;padding:clamp(12px,3vh,32px) 3vw;grid-template:100% / 100%}
+.loading-app{padding:34px;color:#242539;text-align:center}
 #screen{
   height:100%;width:100%;max-width:1360px;border-radius:14px;
   background:white;overflow:hidden;isolation:isolate;

@@ -1,4 +1,14 @@
 {
   "buildCommand": "npm run build",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "headers": [
+    {
+      "source": "/",
+      "headers": [{"key": "Link", "value": "</type.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"}]
+    },
+    {
+      "source": "/:font(type|mono|inter).woff2",
+      "headers": [{"key": "Cache-Control", "value": "public, max-age=2592000"}]
+    }
+  ]
 }

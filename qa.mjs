@@ -10,6 +10,8 @@ p.setDefaultTimeout(8500)
 try {
 await p.goto(process.argv[2] || pathToFileURL('public/index.html').href,{waitUntil:'domcontentloaded'})
 await p.evaluate(()=>document.fonts.ready)
+assert.equal(await p.locator('.poster img[src]').count(),0)
+assert.equal(await p.locator('script[src="orbit.js"],link[href="orbit.css"],iframe').count(),0)
 const $=s=>p.locator(s),click=s=>$(s).first().click()
 for(let [w,h] of [[320,568],[375,667],[390,844],[430,932],[667,375],[740,375],[801,480],[768,1024],[820,1024],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080]]){
  await p.setViewportSize({width:w,height:h})
@@ -73,6 +75,8 @@ for(const width of [390,1440]){
  assert.equal(await $('.project-card:not([hidden])').count(),2)
  await click('[data-filter="all"]')
  await select(0)
+ await p.waitForFunction(()=>[...document.querySelectorAll('.poster img')].every(img=>img.hasAttribute('src')))
+ await p.evaluate(()=>Promise.all([...document.querySelectorAll('.poster img')].map(img=>img.decode())))
  await click('[data-id="3"]')
  for(const name of (width===390?['mobile','home','insight','services']:['home','insight','services','mobile'])){
    const img=$('.shot-scroll img')
@@ -95,7 +99,7 @@ for(const width of [390,1440]){
  await $('#case').waitFor({state:'hidden'})
  await select(2)
  await click('[data-id="0"]')
- await visible('.orbit-app')
+ await $('.orbit-app').waitFor({state:'visible'})
  await click('#hints')
  await visible('#screen.highlight-controls')
  await click('[data-page="Accounts"]')
