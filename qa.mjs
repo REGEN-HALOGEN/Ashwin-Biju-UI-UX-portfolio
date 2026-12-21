@@ -187,9 +187,38 @@ for(const width of [390,1440]){
  console.log('Both prototypes, case studies and all Catalyst and Z AXIS captures passed at',width)
 }
 await click('#nav [href="#services"]')
+const services=[
+ ['product','Product design','0'],['web','Responsive web design','3'],
+ ['prototype','Interactive prototypes','0'],['shop','E-commerce design','1'],
+ ['code','Front-end development','2'],['qa','Design QA','1']
+]
+const activePanel='.service-text:not([aria-hidden=true])'
+for(const width of [390,1440]){
+ await p.setViewportSize({width,height:width===390?844:900})
+ await p.evaluate(()=>document.getElementById('services').scrollIntoView({behavior:'instant'}))
+ const height=await $('.services-grid').evaluate(el=>el.offsetHeight)
+ for(const [key,title,study] of services){
+   await click('#tab-'+key)
+   assert.equal(await $('.offers [aria-selected=true]').getAttribute('aria-controls'),'service-'+key)
+   assert.equal(await $(activePanel+' h3').innerText(),title)
+   assert.equal(await $(activePanel+' button').getAttribute('data-study'),study)
+   const art=$(activePanel+' img')
+   await art.evaluate(img=>img.decode())
+   assert.equal(await art.getAttribute('src'),'services.svg#'+key)
+   assert.equal(await $('.service-text:visible').count(),1)
+   assert.equal(await $('.services-grid').evaluate(el=>el.offsetHeight),height)
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ }
+ await p.keyboard.press('Home')
+ await p.keyboard.press('ArrowDown')
+ assert.equal(await $('.offers [aria-selected=true]').getAttribute('id'),width===390?'tab-prototype':'tab-web')
+ await p.keyboard.press('End')
+ assert(await $('#tab-qa').evaluate(el=>el===document.activeElement))
+}
+console.log('All six service illustrations, project links, layout stability and arrow keys OK')
 await click('.offers button:nth-child(4)')
-await has('.service-text h3',/E-commerce/)
-await click('.service-text button')
+await has(activePanel+' h3',/E-commerce/)
+await click(activePanel+' button')
 await has('#case-title',/Kesarā/)
 assert(p.url().endsWith('#project/kesara'))
 await escape()
@@ -262,6 +291,63 @@ assert.equal(await $('#pause').getAttribute('aria-pressed'),'true')
 await p.reload()
 await visible('html.still')
 assert.equal(await $('#space.ready').count(),0)
+
+// Feed consistent frame times to the desktop scene without slowing the test
+// machine down. Observe the procedural pass separately from the star overlay.
+await p.setViewportSize({width:1024,height:700})
+await p.evaluate(()=>{
+ const raf=requestAnimationFrame
+ let timestamp=0,previous=-1
+ window.frameStep=16
+ window.requestAnimationFrame=callback=>raf(now=>{
+   if(now!==previous){timestamp+=frameStep;previous=now}
+   callback(timestamp)
+ })
+ const gl=WebGL2RenderingContext.prototype,viewport=gl.viewport,draw=gl.drawArrays
+ let width
+ window.surfaces=[]
+ gl.viewport=function(x,y,w,h){width=w;return viewport.call(this,x,y,w,h)}
+ gl.drawArrays=function(mode,...args){
+   if(mode===this.TRIANGLES)surfaces.push(width)
+   return draw.call(this,mode,...args)
+ }
+})
+await click('#pause')
+await p.waitForSelector('#space.ready')
+const perf=await p.evaluate(async()=>{
+ const canvas=document.getElementById('sky'),gl=canvas.getContext('webgl2')
+ const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+ const full=canvas.width
+ const steps=async(ms,count)=>{
+   frameStep=ms
+   for(let i=0;i<count;i++){
+     scrollBy({top:10,behavior:'instant'})
+     await frame()
+   }
+ }
+ scrollTo({top:0,behavior:'instant'})
+ await steps(16,6)
+ await steps(100,1)
+ await steps(16,6)
+ const isolated=surfaces.every(w=>w===full)
+ await steps(34,20)
+ const reduced=surfaces.at(-1)<full&&canvas.width===full
+ const stars=gl.getParameter(gl.VIEWPORT)[2]
+ frameStep=16
+ for(let i=0;i<36;i++)await frame()
+ const sharp=surfaces.at(-1)===full
+ await steps(120,15)
+ const fallback=document.querySelector('#space').classList.contains('fallback')
+ frameStep=16
+ return {isolated,reduced,stars:stars===full,sharp,fallback,error:gl.getError()}
+})
+assert.deepEqual(perf,{isolated:true,reduced:true,stars:true,sharp:true,fallback:true,error:0})
+await click('#pause')
+await click('#pause')
+await p.waitForSelector('#space.ready')
+await travel(p,'contact','eclipse')
+await p.close()
+console.log('Desktop adaptive resolution, full-size stars, idle recovery and motion retry OK')
 const fallback=await b.newPage({viewport:{width:390,height:844}})
 await fallback.addInitScript(()=>{
  const get=HTMLCanvasElement.prototype.getContext

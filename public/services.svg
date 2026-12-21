@@ -1,0 +1,359 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    .scene { display: none }
+    .scene:target { display: inline }
+    text { font: 500 14px Arial, sans-serif; fill: #eaf6ff }
+    .title { font-size: 18px; font-weight: bold; letter-spacing: -.5px }
+    .line { stroke: #92b6d3; stroke-width: 5 }
+    .guide { stroke: #8cd3ff; stroke-dasharray: 4 6; opacity: .6 }
+    .frame { fill: url(#panel); stroke: url(#rim); stroke-width: 1.5 }
+    .raised { fill: url(#glass); stroke: url(#rim); stroke-width: 1.5 }
+  </style>
+  <defs>
+    <linearGradient id="panel" x2=".9" y2="1">
+      <stop stop-color="#27486a"/><stop offset=".36" stop-color="#102842"/>
+      <stop offset=".84" stop-color="#0b1529"/><stop offset="1" stop-color="#172645"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".75" y2="1">
+      <stop stop-color="#5483a9"/><stop offset=".09" stop-color="#31577c"/>
+      <stop offset=".55" stop-color="#183353"/><stop offset="1" stop-color="#111c32"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".62" y2="1">
+      <stop stop-color="#f4fcff"/><stop offset=".3" stop-color="#9bd8ff"/>
+      <stop offset=".66" stop-color="#5284b0"/><stop offset=".88" stop-color="#386082"/><stop offset="1" stop-color="#91caee"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".4" y2="1">
+      <stop stop-color="#e2ffff"/><stop offset=".48" stop-color="#91d9ff"/><stop offset="1" stop-color="#548ffa"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".6" y2="1">
+      <stop stop-color="#ffedba"/><stop offset=".55" stop-color="#ffaf71"/><stop offset="1" stop-color="#f26745"/>
+    </linearGradient>
+    <linearGradient id="area" x2="0" y2="1">
+      <stop stop-color="#6acbff" stop-opacity=".65"/><stop offset="1" stop-color="#4696ff" stop-opacity=".02"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#348cff" stop-opacity=".38"/><stop offset="1" stop-color="#3069c7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="flare">
+      <stop stop-color="#fff"/><stop offset=".05" stop-color="#cfffff" stop-opacity=".9"/>
+      <stop offset=".28" stop-color="#81cfff" stop-opacity=".28"/><stop offset="1" stop-color="#40b3ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fade">
+      <stop stop-color="white"/><stop offset=".62" stop-color="white" stop-opacity=".72"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M0 30V0H30" stroke="#7ab3fc" stroke-opacity=".24"/>
+      <circle r="1.5" fill="#b5e3ff" opacity=".7"/>
+    </pattern>
+    <mask id="edges"><rect width="600" height="300" fill="url(#fade)"/></mask>
+    <path id="cross" d="M-4 0H4M0-4V4" stroke="#a3d6ff"/>
+    <path id="star" d="M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10" fill="#d0ecff"/>
+    <g id="glint">
+      <circle r="28" fill="url(#flare)"/><path d="M-24 0H24" stroke="#e4faff" opacity=".6"/><use href="#star" transform="scale(.68)"/>
+    </g>
+    <path id="tick" d="m-6 0 4 4 8-9" stroke="currentColor" stroke-width="3"/>
+    <rect id="node" width="7" height="7" x="-3.5" y="-3.5" fill="#b3ecff" stroke="#347edd"/>
+    <g id="pointer">
+      <path d="M-2 6 17 66 28 46 43 64 55 55 38 36 61 30Z" fill="#080e1f" opacity=".8"/>
+      <path d="M0 0 19 59 29 39 44 57 55 48 38 30 60 24Z" fill="url(#gold)" stroke="#ffe9c8" stroke-width="2.5"/>
+      <path d="M0 0 29 39 19 59Z" fill="#c55132" opacity=".46"/>
+    </g>
+    <g id="lights">
+      <circle r="3.5" fill="#ffad78"/><circle cx="13" r="3.5" fill="#b7dff9"/><circle cx="26" r="3.5" fill="#709dce"/>
+    </g>
+    <g id="brand">
+      <circle r="10" stroke="#a5deff" stroke-width="3"/><path d="M-14 8Q0 2 14-9" stroke="#a5deff" stroke-width="2.4"/>
+      <circle cx="10" cy="-7" r="3.5" fill="#ffab71"/>
+      <text x="19" y="6" class="title">Orbit</text>
+    </g>
+    <g id="pie">
+      <circle r="38" stroke="#07172f" stroke-width="10"/>
+      <g transform="rotate(-90)" stroke-width="10" stroke-linecap="butt">
+        <circle r="38" stroke="#92e4ff" stroke-dasharray="94 240"/>
+        <circle r="38" stroke="#5b95fb" stroke-dasharray="37 240" stroke-dashoffset="-98"/>
+        <circle r="38" stroke="#ffad74" stroke-dasharray="30 240" stroke-dashoffset="-139"/>
+      </g>
+      <text x="0" y="7" text-anchor="middle" style="font-size:22px;font-weight:bold">71%</text>
+    </g>
+  </defs>
+
+  <!-- A faint drafting grid connects the six illustrations to the star field. -->
+  <rect width="600" height="300" fill="url(#light)"/>
+  <rect width="600" height="300" fill="url(#grid)" mask="url(#edges)"/>
+  <g opacity=".72">
+    <use href="#cross" x="60" y="150"/><use href="#cross" x="510" y="60"/>
+    <use href="#cross" x="90" y="240"/><use href="#cross" x="450" y="270"/>
+    <use href="#star" transform="translate(99 76) scale(.68)"/><use href="#star" transform="translate(535 194) scale(.9)"/>
+  </g>
+
+  <!-- Product design — Orbit components on a design canvas. -->
+  <g class="scene" id="product">
+    <g transform="translate(120 59) rotate(-5)">
+      <rect y="7" width="342" height="204" rx="16" fill="#081222" stroke="#385571"/>
+      <rect width="342" height="204" rx="16" class="frame"/>
+      <path d="M0 42H342M48 42V204" stroke="#7194b0" opacity=".47"/>
+      <use href="#brand" x="24" y="22"/>
+      <path d="M269 21h27m-5-4 5 4-5 4" stroke="#89b3d0" stroke-width="2"/>
+      <circle cx="319" cy="21" r="10" fill="url(#ice)"/>
+      <g transform="translate(24 67)" stroke="#8ca9c9" stroke-width="2">
+        <rect x="-15" y="-15" width="30" height="30" rx="7" fill="#5188ff" stroke="none"/>
+        <path d="M-7 6v-12h4V6Zm10 0v-7h4v7Z" stroke="white"/>
+        <rect x="-8" y="27" width="16" height="12" rx="2"/><path d="M-8 31H8M-6 60A7 7 0 1 0 0 57v7h7"/>
+        <path d="M-7 93H7M-7 99H3"/>
+      </g>
+      <text x="67" y="69" fill-opacity=".84">Monthly budget</text>
+      <text x="66" y="98" style="font-size:25px;font-weight:bold;letter-spacing:-1px">₹17,500</text>
+      <text x="160" y="98" fill-opacity=".74">left</text>
+      <path d="M67 122H320M67 151H320M67 180H320" stroke="#9bcbfa" stroke-opacity=".23" stroke-dasharray="3 4"/>
+      <path d="M67 170C95 161 95 131 120 143S152 164 176 134S197 121 220 113S260 152 282 137L319 113V181H67Z" fill="url(#area)"/>
+      <path d="M67 170C95 161 95 131 120 143S152 164 176 134S197 121 220 113S260 152 282 137L319 113" stroke="#9feaff" stroke-width="3"/>
+      <path d="M176 134v46" class="guide"/><circle cx="176" cy="134" r="6" fill="#568aff" stroke="#dcfeff" stroke-width="2"/>
+      <use href="#glint" x="114"/>
+    </g>
+    <g transform="translate(369 94) rotate(5)">
+      <rect x="-7" y="8" width="132" height="132" rx="18" fill="#040e20" opacity=".72"/>
+      <rect width="132" height="132" rx="17" class="raised"/>
+      <use href="#pie" x="66" y="65"/>
+      <rect x="-6" y="-6" width="144" height="144" stroke="#78c8ff" stroke-width="1.5"/>
+      <use href="#node" x="-6" y="-6"/><use href="#node" x="138" y="-6"/>
+      <use href="#node" x="-6" y="138"/><use href="#node" x="138" y="138"/>
+    </g>
+    <g transform="translate(87 187) rotate(6)">
+      <rect y="4" width="129" height="44" rx="12" fill="#0c162a" stroke="#497094"/>
+      <rect width="129" height="44" rx="12" class="raised"/>
+      <circle cx="22" cy="22" r="11" fill="url(#ice)"/><circle cx="50" cy="22" r="11" fill="#598eff"/>
+      <circle cx="78" cy="22" r="11" fill="url(#gold)"/><path d="M101 22h12m-6-6v12" stroke="#bbdaff" stroke-width="2"/>
+    </g>
+    <use href="#pointer" transform="translate(313 188) rotate(7) scale(1.08)"/>
+  </g>
+  <!-- Responsive web design — one landscape, composed for two viewports. -->
+  <defs>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#0f284b"/><stop offset=".45" stop-color="#4679b0"/>
+      <stop offset=".72" stop-color="#ff996c"/><stop offset="1" stop-color="#ffdb93"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffffda"/><stop offset="1" stop-color="#ffa064"/>
+    </linearGradient>
+    <linearGradient id="dusk">
+      <stop stop-color="#091933"/><stop offset="1" stop-color="#091933" stop-opacity="0"/>
+    </linearGradient>
+    <g id="landscape">
+      <rect width="320" height="130" fill="url(#sunset)"/>
+      <circle cx="225" cy="66" r="35" fill="url(#sun)"/>
+      <circle cx="225" cy="66" r="43" stroke="#ffddb5" stroke-opacity=".5"/>
+      <path d="M155 36h48m47 15h70m-140 6h17m38-40h35" stroke="#ffecd3" stroke-opacity=".52"/>
+      <path d="M0 67 91 46 147 74 180 55 221 87 251 68 283 39 320 60V130H0Z" fill="#6b77a9"/>
+      <path d="M0 72 109 91 162 54 178 69 188 65 232 102 266 80 307 92 320 86V130H0Z" fill="#324d82"/>
+      <path d="m162 54 16 15 10-4 44 37-38-20-6 1-11-8 2 9Z" fill="#a1c6f1"/>
+      <path d="M0 49 88 98 138 82 168 90 191 88 216 105 241 95 269 62 298 78 320 71V130H0Z" fill="#192f58"/>
+      <path d="m269 62-28 33 13-8 5 2 7-14 10 8Z" fill="#668bc5"/>
+      <path d="M0 93 110 105 144 98 183 112 230 120 263 100 280 97 314 80 320 85V130H0Z" fill="#0b1c39"/>
+    </g>
+    <clipPath id="phone-view"><rect width="104" height="90" rx="6"/></clipPath>
+  </defs>
+  <g class="scene" id="web">
+    <g transform="translate(89 45) rotate(-3)">
+      <rect y="6" width="348" height="210" rx="14" fill="#071327" stroke="#31527c"/>
+      <rect width="348" height="210" rx="14" class="frame"/>
+      <use href="#lights" x="20" y="18"/>
+      <rect x="93" y="11" width="160" height="14" rx="7" fill="#081833" opacity=".65"/>
+      <path d="M316 14h14m-14 5h14" stroke="#afe4ff" stroke-width="2"/>
+      <use href="#landscape" x="14" y="36"/>
+      <rect x="14" y="36" width="192" height="130" fill="url(#dusk)"/>
+      <path d="M36 76H140M36 95H103" stroke="#eafaff" stroke-width="10"/>
+      <rect x="31" y="117" width="67" height="19" rx="9.5" fill="url(#ice)"/>
+      <path d="M52 126h25m-5-5 5 5-5 5" stroke="#142744" stroke-width="2"/>
+      <path d="M24 183H85m-61 10h40m46-10h62m-62 10h40m49-10h62m-62 10h40" class="line" stroke-opacity=".74"/>
+      <use href="#glint" x="265"/>
+    </g>
+    <g transform="translate(386 58) rotate(5)">
+      <rect x="-5" y="4" width="124" height="207" rx="21" fill="#061224" stroke="#457096"/>
+      <rect width="124" height="207" rx="21" class="raised"/>
+      <rect x="44" y="8" width="36" height="5" rx="2.5" fill="#07172d"/>
+      <g transform="translate(10 23)" clip-path="url(#phone-view)">
+        <use href="#landscape" transform="translate(-102 0) scale(.7)"/>
+      </g>
+      <path d="M17 128h75m-75 12h52" stroke="#dff8ff" stroke-width="6"/>
+      <rect x="14" y="157" width="96" height="24" rx="12" fill="url(#ice)"/>
+      <path d="M51 169h22m-5-5 5 5-5 5" stroke="#142744" stroke-width="2"/>
+      <path d="M47 196h30" stroke="#7492b4" stroke-width="3"/>
+    </g>
+    <path d="M107 270v13m0-6h246m0-7v13M114 273l-7 4 7 4m232-8 7 4-7 4" stroke="#9edaef" stroke-width="1.5"/>
+    <path d="M107 254v16m246-30v30M70 52V238" class="guide"/>
+  </g>
+
+  <!-- Prototyping — an editable budget linked to its resulting state. -->
+  <g class="scene" id="prototype">
+    <g transform="translate(98 49) rotate(-4)">
+      <rect y="5" width="147" height="217" rx="18" fill="#081423" stroke="#3b6391"/>
+      <rect width="147" height="217" rx="18" class="frame"/>
+      <path d="M16 29h14m-9-5-5 5 5 5" stroke="#cce9fd" stroke-width="2"/>
+      <text x="39" y="34" style="font-size:16px">Edit budget</text>
+      <rect x="13" y="53" width="121" height="44" rx="7" fill="#091831" stroke="#7cd9ff" stroke-width="1.6"/>
+      <text x="24" y="81" style="font-size:20px">₹50,000</text>
+      <path d="M107 64v22" stroke="#ffb887" stroke-width="2"/>
+      <g stroke="#527ea4" stroke-width="11" stroke-dasharray="19 20">
+        <path d="M25 117H129M25 139H129M25 161H129"/>
+      </g>
+      <rect x="13" y="179" width="121" height="27" rx="8" fill="url(#ice)"/>
+      <text x="73" y="198" text-anchor="middle" style="fill:#112a4c;font-weight:bold">Save</text>
+      <use href="#glint" x="46"/>
+    </g>
+    <g transform="translate(365 31) rotate(4)">
+      <rect x="-4" y="6" width="147" height="220" rx="18" fill="#071528" stroke="#41709b"/>
+      <rect width="147" height="220" rx="18" class="frame"/>
+      <use href="#brand" transform="translate(27 26) scale(.88)"/>
+      <path d="M14 48H133" stroke="#5484a9"/>
+      <circle cx="73" cy="107" r="38" stroke="#0b1a2e" stroke-width="9"/>
+      <circle cx="73" cy="107" r="38" stroke="url(#ice)" stroke-width="9" stroke-dasharray="203 240" transform="rotate(-90 73 107)"/>
+      <text x="73" y="114" text-anchor="middle" style="font-weight:bold;font-size:21px">85%</text>
+      <text x="73" y="176" text-anchor="middle" class="title">₹7,500</text>
+      <text x="73" y="196" text-anchor="middle" fill-opacity=".74">left to spend</text>
+      <circle cx="133" cy="18" r="21" fill="url(#ice)" stroke="#d6faff" stroke-width="1.5"/>
+      <use href="#tick" transform="translate(133 18) scale(1.5)" color="#0f2a54"/>
+    </g>
+    <path d="M244 232C346 232 259 115 353 115" stroke="#498bf8" stroke-opacity=".3" stroke-width="11"/>
+    <path d="M244 232C346 232 259 115 353 115m-10-9 11 9-11 9" stroke="#97e8ff" stroke-width="3"/>
+    <circle cx="244" cy="232" r="6" fill="#326bb4" stroke="#c6f5ff" stroke-width="3"/>
+    <path d="M296 85v22m0-76V19M265 59H246m81 0h21" class="guide"/>
+    <circle cx="296" cy="59" r="23" class="raised"/>
+    <path d="M290 48v22l17-11Z" fill="#b7eaff"/>
+    <use href="#pointer" transform="translate(210 233) rotate(-8) scale(.98)"/>
+  </g>
+  <!-- E-commerce — a cut-glass fragrance bottle and the order it belongs to. -->
+  <defs>
+    <linearGradient id="brass">
+      <stop stop-color="#7a361a"/><stop offset=".1" stop-color="#ffc380"/>
+      <stop offset=".22" stop-color="#fff5d9"/><stop offset=".5" stop-color="#c36434"/>
+      <stop offset=".84" stop-color="#9b4123"/><stop offset=".95" stop-color="#ffd599"/><stop offset="1" stop-color="#b75a27"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="1" x2=".85" y2="0">
+      <stop stop-color="#ffb062"/><stop offset=".25" stop-color="#b7462a"/>
+      <stop offset=".56" stop-color="#fb7940"/><stop offset=".83" stop-color="#ffbd73"/><stop offset="1" stop-color="#fff5d5"/>
+    </linearGradient>
+    <g id="bottle">
+      <rect x="57" y="26" width="42" height="38" rx="4" fill="url(#brass)" stroke="#ffdf9d"/>
+      <rect x="44" y="0" width="68" height="36" rx="5" fill="url(#brass)" stroke="#ffe1b2" stroke-width="1.5"/>
+      <path d="M47 6h62M48 31h60M57 49h42" stroke="#ffe3c2"/>
+      <path d="M55 54H101L142 67 156 86V208L144 224H12L0 208V86L14 67Z" fill="url(#amber)" stroke="#ffe4af" stroke-width="2"/>
+      <path d="M14 89H142V202H14Z" fill="#8a2613" opacity=".42"/>
+      <path d="M0 86 14 67 23 82 15 94V197L0 208Zm156 0-14-19-9 15 8 12v103l15 11Z" fill="url(#brass)"/>
+      <path d="M14 67 55 54 41 68 23 82Zm142 141-15-11-6 13-47 13h56Z" fill="#ffefc3" fill-opacity=".72"/>
+      <path d="M1 208 15 197 24 210H133L145 224H12Z" fill="#ffbf70"/>
+      <path d="M7 91v105M28 77l30-15h40M17 216h90" stroke="#fff8cb" stroke-width="3"/>
+      <path d="M25 84H131V199H25Z" fill="#601f1c" opacity=".78"/>
+      <rect x="30" y="89" width="96" height="105" stroke="#ffd9ad"/>
+      <g stroke="#ffcd98" stroke-width="1.6">
+        <path d="M78 139Q60 122 78 103Q96 122 78 139ZM78 139Q58 139 54 116L67 122M78 139Q98 139 102 116L89 122"/>
+        <path d="M60 176h36"/>
+      </g>
+      <text x="78" y="164" text-anchor="middle" style="font:24px Georgia,serif;fill:#fff0c9">Kesarā</text>
+    </g>
+  </defs>
+  <g class="scene" id="shop">
+    <g transform="translate(244 29) rotate(4)">
+      <rect x="-4" y="6" width="235" height="217" rx="17" fill="#101b30" stroke="#4c779a"/>
+      <rect width="235" height="217" rx="17" class="frame"/>
+      <path d="M24 21h19l2 19H22ZM29 25v-5a5 5 0 0 1 10 0v5" stroke="#afdfff" stroke-width="2"/>
+      <text x="56" y="36" class="title">Shopping bag</text>
+      <path d="M22 56h191M22 140h191" stroke="#a8c5ef" opacity=".4"/>
+      <rect x="22" y="70" width="52" height="56" rx="8" fill="#ffc496" fill-opacity=".18"/>
+      <use href="#bottle" transform="translate(33 76) scale(.19)"/>
+      <text x="89" y="88" style="font-size:17px">Gulab</text>
+      <g transform="translate(89 98)">
+        <rect width="81" height="26" rx="7" stroke="#76a2c7"/>
+        <path d="M10 13h9m43 0h9m-4.5-4.5v9" stroke="#c4eaff" stroke-width="1.8"/>
+        <text x="37" y="18">1</text>
+      </g>
+      <path d="M25 155h56m96 0h33" class="line"/>
+      <rect x="22" y="171" width="191" height="32" rx="8" fill="url(#ice)"/>
+      <text x="69" y="192" style="fill:#102642;font-weight:bold;font-size:16px">Checkout</text>
+      <path d="M150 187h15m-5-5 5 5-5 5" stroke="#0d2849" stroke-width="2"/>
+    </g>
+    <use href="#bottle" transform="translate(104 52) rotate(-7)"/>
+    <use href="#glint" x="128" y="116"/>
+    <g transform="translate(460 49)">
+      <circle r="29" class="raised"/>
+      <circle r="23" stroke="#a6e0ff" stroke-width="2"/>
+      <use href="#tick" transform="scale(2)" color="#bbfaff"/>
+    </g>
+  </g>
+
+  <!-- Front-end development — a CSS grid and a stack of interface layers. -->
+  <g class="scene" id="code">
+    <g transform="translate(84 58) rotate(-4)">
+      <rect y="6" width="303" height="208" rx="15" fill="#0a1827" stroke="#476b98"/>
+      <rect width="303" height="208" rx="15" class="frame"/>
+      <use href="#lights" x="19" y="18"/>
+      <path d="M70 35V16q0-9 9-9h119q9 0 9 9v19" fill="#0f233a"/>
+      <text x="86" y="27" fill-opacity=".94">catalogue.css</text>
+      <path d="M0 36H303M43 36V208" stroke="#6d99bc" opacity=".5"/>
+      <path d="M70 35H207" stroke="#86d7ff" stroke-width="2"/>
+      <g style="font:18px monospace">
+        <text x="20" y="67" style="font:15px monospace;fill:#809bb8">1<tspan x="20" dy="29">2</tspan><tspan x="20" dy="29">3</tspan><tspan x="20" dy="29">4</tspan><tspan x="20" dy="29">5</tspan></text>
+        <text x="60" y="67" style="font:inherit"><tspan fill="#ffba8d">.catalogue</tspan> {</text>
+        <text x="81" y="96" style="font:inherit"><tspan fill="#92deff">display</tspan>: grid;</text>
+        <text x="81" y="125" style="font:inherit"><tspan fill="#92deff">gap</tspan>: <tspan fill="#ffd2a3">1rem</tspan>;</text>
+        <text x="60" y="154" style="font:inherit">}</text>
+      </g>
+      <path d="M61 169v20" stroke="#ffae82" stroke-width="2"/>
+      <use href="#glint" x="211"/>
+    </g>
+    <path d="M431 31v238M400 54h95m-64 6h96v65" class="guide"/>
+    <g transform="translate(431 131)">
+      <path id="layer" d="M-101-6-9-58Q0-63 9-58L101-6Q111 0 101 6L9 58Q0 63-9 58L-101 6Q-111 0-101-6Z" fill="#0d2f6a" stroke="#5e9ce9" stroke-width="1.8" transform="translate(0 75)"/>
+      <use href="#layer" y="-6" opacity=".78"/>
+      <path d="M-106 0V69M106 0V69M0 62V131" class="guide"/>
+      <path d="M-101 30-9-22Q0-27 9-22L101 30Q111 36 101 42L9 94Q0 99-9 94L-101 42Q-111 36-101 30Z" fill="#468dcd" fill-opacity=".66" stroke="#a1eaff" stroke-width="2"/>
+      <path d="M-106 1v12q0 4 6 7l92 52q8 4 16 0l92-52q6-3 6-7V1" fill="url(#ice)" stroke="#8fdaff"/>
+      <path d="M-101-6-9-58Q0-63 9-58L101-6Q111 0 101 6L9 58Q0 63-9 58L-101 6Q-111 0-101-6Z" class="raised"/>
+      <path d="M-30-16-58 0-30 16M30-16 58 0 30 16" stroke="#cff9ff" stroke-width="7"/>
+      <path d="M11-23-11 23" stroke="#ffad73" stroke-width="7"/>
+      <use href="#glint" x="53" y="32"/>
+    </g>
+  </g>
+
+  <!-- Design QA — inspect alignment and verify the interface. -->
+  <g class="scene" id="qa">
+    <g transform="translate(126 45) rotate(-3)">
+      <rect x="-2" y="6" width="275" height="210" rx="16" fill="#0a1930" stroke="#2e5981"/>
+      <rect width="275" height="210" rx="16" class="frame"/>
+      <use href="#lights" x="22" y="20"/>
+      <path d="M0 40H275" stroke="#6987a9"/>
+      <path d="M27 65H133" stroke="#c8e8ff" stroke-width="9"/>
+      <g transform="translate(35 100)">
+        <g id="checked">
+          <rect x="-13" y="-13" width="26" height="26" rx="6" fill="#4e95e0" fill-opacity=".33" stroke="#76d1ff" stroke-width="1.5"/>
+          <use href="#tick" color="#baf6ff"/>
+        </g>
+        <use href="#checked" y="36"/><use href="#checked" y="72"/>
+        <text x="26" y="5" style="font-size:16px">Layout</text>
+        <text x="26" y="41" style="font-size:16px">Contrast</text>
+        <text x="26" y="77" style="font-size:16px">Keyboard</text>
+      </g>
+      <path d="M202 52v143M218 52v143M234 52v143" class="guide"/>
+    </g>
+    <g transform="translate(379 118)">
+      <g transform="rotate(-42)">
+        <rect x="-11" y="72" width="22" height="54" fill="url(#rim)" stroke="#6381ad"/>
+        <rect x="-18" y="104" width="36" height="93" rx="14" fill="url(#gold)" stroke="#ffddb2" stroke-width="2"/>
+        <path d="M-17 121h34M-17 128h34" stroke="#964622" stroke-width="3"/>
+        <path d="M-10 138v38" stroke="#fff2c8" stroke-width="3" opacity=".78"/>
+      </g>
+      <circle cx="-4" cy="6" r="93" fill="#0a1834" stroke="#5180aa" stroke-width="2"/>
+      <circle r="93" fill="url(#rim)" stroke="#a6d9f7" stroke-width="2"/>
+      <circle r="84" fill="#0a254a" stroke="#305282" stroke-width="2"/>
+      <circle r="80" fill="url(#glass)"/>
+      <path d="M-50-54V54M50-54V54M-72-27H72M-72 23H72" class="guide"/>
+      <rect x="-50" y="-27" width="100" height="50" rx="9" fill="url(#ice)" stroke="#c7f2ff" stroke-width="2"/>
+      <use href="#tick" color="#0c305b" transform="translate(0 -2) scale(2.2)"/>
+      <use href="#node" x="-50" y="-27"/><use href="#node" x="50" y="-27"/>
+      <use href="#node" x="-50" y="23"/><use href="#node" x="50" y="23"/>
+      <path d="M-49 42h19m60 0h19m-44-88h-10" stroke="#ffbc85" stroke-width="1.5"/>
+      <text y="47" text-anchor="middle" style="fill:#ffc091;font:15px monospace">16px</text>
+      <path d="M-67-23A71 71 0 0 1-17-69" stroke="#cfeeff" stroke-width="5" opacity=".6"/>
+      <use href="#glint" transform="translate(-65 -63) rotate(-40)"/>
+    </g>
+  </g>
+</svg>

@@ -317,7 +317,7 @@ const fragmentShader=common+galaxy+horizon+remnant+eclipse+`
    }
    vec3 field=background(p/unit);
    vec3 col=field;
-   if(spiral.w>0.)col+=milkyWay(p/spiral.x)*spiral.w;
+   if(spiral.w>0.&&event.w<1.)col+=milkyWay(p/spiral.x)*spiral.w;
    if(event.w>0.)col=mix(col,blackHole(p/event.x,field,event.y),event.w);
    if(giant.y>0.)col=mix(col,supergiant(p/giant.x,col),giant.y);
    if(giant.w>0.)col+=breakout(p);
@@ -512,11 +512,43 @@ export function createSpace(canvas,gl){
      gl.drawArrays(gl.POINTS,0,tall?Math.floor(count*.55):count)
    }
  })
+ // Only the procedural surface needs to scale. Keep the canvas, camera
+ // coordinates and fine star particles at their original resolution.
+ let target,color,targetWidth,targetHeight
+ function drawSurface(w,h,scale){
+   const sw=Math.max(1,Math.round(w*scale)),sh=Math.max(1,Math.round(h*scale))
+   if(scale<1){
+     if(!target){
+       target=gl.createFramebuffer()
+       color=gl.createRenderbuffer()
+       if(!target||!color)throw Error('Could not allocate the scene buffer')
+     }
+     gl.bindFramebuffer(gl.FRAMEBUFFER,target)
+     if(sw!==targetWidth||sh!==targetHeight){
+       gl.bindRenderbuffer(gl.RENDERBUFFER,color)
+       gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,sw,sh)
+       gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,color)
+       if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Incomplete scene buffer')
+       targetWidth=sw
+       targetHeight=sh
+     }
+   }
+   gl.viewport(0,0,sw,sh)
+   gl.disable(gl.BLEND)
+   background()
+   gl.bindVertexArray(null)
+   gl.drawArrays(gl.TRIANGLES,0,3)
+   if(scale<1){
+     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null)
+     gl.blitFramebuffer(0,0,sw,sh,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.LINEAR)
+     gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null)
+     gl.viewport(0,0,w,h)
+   }
+ }
  gl.blendFunc(gl.SRC_ALPHA,gl.ONE)
- return function draw(stage,w,h,x,y,t,speed=0,ratio=1){
+ return function draw(stage,w,h,x,y,t,speed=0,ratio=1,scale=1){
    if(w!==canvas.width)canvas.width=w
    if(h!==canvas.height)canvas.height=h
-   gl.viewport(0,0,w,h)
    const u=Math.min(w,h)
    const tall=w/h<.96
    const dive=ramp(0,.9,stage)
@@ -571,10 +603,7 @@ export function createSpace(canvas,gl){
    uniforms.density=Math.min(1.45,Math.max(.76,ratio))
    uniforms.travel=dive*.68+plunge*.75+stage*.038+exit*.9+nova*.47+arrival*.36+pass*.64+cover*.13
    uniforms.rush=speed
-   gl.disable(gl.BLEND)
-   background()
-   gl.bindVertexArray(null)
-   gl.drawArrays(gl.TRIANGLES,0,3)
+   drawSurface(w,h,scale)
    gl.enable(gl.BLEND)
    if(g>.001)layers[0](tall)
    layers[1](tall)

@@ -12,7 +12,7 @@
 .project-card{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .4s,visibility .4s}
 .project-card.current{visibility:visible;opacity:1;z-index:1}
 .current .poster{animation:uncover .68s var(--ease)}
-@keyframes uncover{from{clip-path:inset(6% 0 3%);scale:.975}to{clip-path:inset(0);scale:1}}
+@keyframes uncover{from{scale:.975}to{scale:1}}
 .project .poster{aspect-ratio:1.32;max-height:64svh;max-width:100svh;margin:auto;border-radius:16px}
 .project-info h3,.project-info p{display:none}
 .project-links,.project-links>*{display:flex;align-items:center;gap:10px;font-size:clamp(15px,1.12vw,23px)}
@@ -65,13 +65,15 @@
 .project,.caption{width:100%;text-align:left}
 .project{display:block;border-radius:16px}
 .poster{background:radial-gradient(ellipse at center,var(--mist),transparent 71%);transition:transform .7s var(--ease)}
+/* Don't rasterize shadows and perspective on empty image placeholders. */
+.poster img:not([src]){visibility:hidden}
 .poster:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(132deg,#ffffff0a,transparent 48%,#ffffff04);border:1px solid #ffffff21;border-radius:inherit}
 .project-action{
   position:absolute;bottom:5.5%;left:6%;display:flex;align-items:center;gap:.6em;
   font:650 clamp(13px,3.7cqw,17px)/1 Manrope,sans-serif;letter-spacing:-.015em;
   padding:.96em 1.35em .96em 1.05em;border-radius:40px;
-  background:#0a0b12e8;color:#fff;border:1px solid #fff2;
-  backdrop-filter:blur(18px);box-shadow:0 5px 20px #1310292e;
+  background:#0c0d15;color:#fff;border:1px solid #fff2;
+  box-shadow:0 5px 20px #1310292e;
   transition:background .3s,color .3s,transform .6s var(--ease)
 }
 .project-action svg{width:1.18em;height:1.18em}
@@ -101,8 +103,8 @@
    outlines and shadows in a single plane while the sky moves underneath. */
 @media(pointer:coarse) and (max-width:900px){
   .project .poster img{transform:none}
-  .project-action{backdrop-filter:none;background:#0c0d15}
 }
+#space.fallback ~ main .project .poster img{transform:none;box-shadow:none!important}
 @media(min-width:621px) and (max-width:850px){
   .axis-desktop{width:72%;left:7%;top:10%}
   .axis-mobile{width:19%;top:12%;right:11%}

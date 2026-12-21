@@ -17,6 +17,42 @@ export function initScenes(still,sections,updateNavigation,syncWork){
  let layoutChanged=true,scrolled=true,ratio,pixelWidth,pixelHeight
  let ranges,blocked=!!$('dialog[open]'),previousY=-1
  let aimX=0,aimY=0,x=0,y=0
+ let wheelUntil=0,wheelStep=false
+ const scales=[1,.75,.55,.35]
+ let level=0,lastTick=0,slow=0,steady=0,stalled=0,lastScale=1
+
+ // Measure consecutive browser frames, not the deliberately spaced idle draws.
+ // Ignore isolated hitches and require several smooth seconds before stepping up.
+ function surfaceScale(now,interactive){
+   const elapsed=lastTick?now-lastTick:0
+   lastTick=now
+   if(touch.matches||dirty){
+     slow=steady=stalled=0
+     return 1
+   }
+   // On machines without usable graphics acceleration even the smallest
+   // pass can block scrolling. Only fall back after repeated severe stalls.
+   if(lastScale===scales[scales.length-1]&&elapsed>80)stalled++
+   else stalled=Math.max(0,stalled-1)
+   if(stalled>=5)return 0
+   if(elapsed>22&&(interactive||elapsed>55)){
+     slow+=elapsed>55?2:1
+     steady=0
+     if(slow>=8){
+       level=elapsed>80?scales.length-1:Math.min(level+1,scales.length-1)
+       slow=0
+     }
+   }else{
+     slow=Math.max(0,slow-.5)
+     if(interactive&&elapsed<19)steady+=elapsed
+     else steady=0
+     if(steady>3500&&level>0){
+       level--
+       steady=0
+     }
+   }
+   return interactive?scales[level]:1
+ }
 
  // Resolve positions from the actual layout, including the sticky gallery and expandable history.
  function measure(){
@@ -47,6 +83,7 @@ export function initScenes(still,sections,updateNavigation,syncWork){
    if(!dirty&&y===previousY)return
    updateNavigation(y,height,stops[9],ranges)
    if(y!==previousY){
+     wheelStep=Math.abs(y-previousY)>=48&&performance.now()<wheelUntil
      syncWork(clamp((y-stops[2])/(stops[3]-stops[2])))
      previousY=y
    }
@@ -92,29 +129,41 @@ export function initScenes(still,sections,updateNavigation,syncWork){
    layoutChanged=true
    request()
  }
+ function useArtwork(){
+   sky.classList.remove('ready')
+   sky.classList.add('fallback')
+   dirty=true
+   sync()
+   dirty=false
+ }
  function paint(now){
    frame=0
    if(document.hidden||blocked)return
    // Collect layout reads once, then apply scroll UI and draw in the same tick.
    if(layoutChanged)measure()
    if(scrolled||dirty)sync()
-   if(still||lost||!draw){dirty=false;return}
+   if(still||lost||!draw||sky.classList.contains('fallback')){dirty=false;return}
    const dt=now-last
    const delta=stage-previous
    const moving=Math.abs(delta)>.00001
    const reading=(stage>=2&&stage<=3)||(stage>=5&&stage<=6.65)
    const interactive=moving||speed>.04||Math.abs(aimX-x)+Math.abs(aimY-y)>.004
+   const scale=surfaceScale(now,interactive)
+   if(!scale){useArtwork();return}
    // Never gate a scroll tick. Use deadlines to avoid uneven idle pacing on
    // different display refresh rates.
-   const interval=reading?100:1000/30
+   const interval=reading||level>=2?100:1000/30
    if(!dirty&&!interactive&&now+.5<nextDraw){request();return}
    nextDraw=(dirty||interactive||now-nextDraw>=interval?now:nextDraw)+interval
    last=now
    time+=Math.min(dt,85)*.001
-   // Briefly bridge uneven touch samples. Native scrolling, links and large
-   // jumps are immediate. Snap to the exact camera position at rest.
-   const bridge=touch.matches&&!dirty&&dt<50&&moving&&Math.abs(delta)<.12
-   const camera=bridge?stage-delta*Math.exp(-dt/18):stage
+   // A wheel notch can arrive as a single 100+ px jump. Ease only the
+   // camera, leaving trackpad samples, page position and links immediate.
+   const distance=Math.abs(delta)
+   const bridge=touch.matches&&dt<50&&moving&&distance<.12
+   const notch=wheelStep&&level<2&&distance>.0004&&distance<.3
+   const lag=bridge?Math.exp(-dt/18):notch?Math.exp(-Math.min(dt,32)/30):0
+   const camera=dirty?stage:stage-delta*lag
    const velocity=dirty||dt>280?0:clamp(Math.abs(camera-previous)*300/Math.max(dt,1))
    speed=Math.max(velocity,speed*Math.exp(-dt/130))
    previous=camera
@@ -122,34 +171,39 @@ export function initScenes(still,sections,updateNavigation,syncWork){
    y+=(aimY-y)*(1-Math.exp(-dt/165))
    dirty=false
    try{
-     draw(camera,pixelWidth,pixelHeight,x,y,time,speed,ratio)
+     draw(camera,pixelWidth,pixelHeight,x,y,time,speed,ratio,scale)
+     lastScale=scale
      if(!sky.classList.contains('ready')){sky.classList.add('ready');dirty=true;sync()}
    }catch(error){
      draw=null
-     sky.classList.remove('ready')
-     sky.classList.add('fallback')
-     dirty=true
-     sync()
+     useArtwork()
      console.warn('Using still artwork',error)
      return
    }
-   request()
+   // On a struggling GPU leave one sharp frame at rest. Input wakes it up.
+   if(interactive||level<2||dirty)request()
+   else lastTick=0
  }
  function start(){
    started=true
-   const context=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'low-power'})
+   const context=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:touch.matches?'low-power':'default'})
    if(!context){sky.classList.add('fallback');return}
    const script=document.createElement('script')
    script.src='cosmos.js'
    script.onerror=()=>sky.classList.add('fallback')
    script.onload=()=>{
-     try{draw=window.Cosmos.createSpace(canvas,context);request()}
+     try{
+       draw=window.Cosmos.createSpace(canvas,context)
+       level=0
+       invalidateLayout()
+     }
      catch(error){sky.classList.add('fallback');console.warn('Using still artwork',error)}
    }
    document.head.append(script)
    canvas.addEventListener('webglcontextlost',e=>{
      e.preventDefault()
      lost=true
+     draw=null
      sky.classList.add('fallback')
      sky.classList.remove('ready')
      dirty=true
@@ -159,15 +213,18 @@ export function initScenes(still,sections,updateNavigation,syncWork){
      lost=false
      sky.classList.remove('fallback')
      script.onload()
-     invalidateLayout()
    })
  }
  window.addEventListener('pointermove',e=>{
-   if(still||e.pointerType!=='mouse')return
+   if(still||!draw||e.pointerType!=='mouse'||!width||!height)return
    aimX=e.clientX/width-.5
    aimY=.5-e.clientY/height
+   request()
  },{passive:true})
- document.addEventListener('pointerleave',()=>{aimX=aimY=0})
+ document.addEventListener('pointerleave',()=>{aimX=aimY=0;request()})
+ window.addEventListener('wheel',e=>{
+   if(!e.ctrlKey&&e.deltaY&&!touch.matches&&!still&&!blocked)wheelUntil=performance.now()+80
+ },{passive:true})
  window.addEventListener('scroll',()=>{scrolled=true;request()},{passive:true})
  document.addEventListener('visibilitychange',invalidateLayout)
  const dialogs=new MutationObserver(()=>{
@@ -183,6 +240,10 @@ export function initScenes(still,sections,updateNavigation,syncWork){
      sky.classList.remove('ready')
      x=y=aimX=aimY=speed=0
    }else if(!started)start()
+   else if(draw&&!lost){
+     level=0
+     sky.classList.remove('fallback')
+   }
    invalidateLayout()
  }}
 }

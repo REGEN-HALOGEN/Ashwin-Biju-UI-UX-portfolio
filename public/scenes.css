@@ -1,14 +1,21 @@
 :root{
  --paper:#05070c;--accent:#ffd398;--ink:#fffaf3;--soft:#ebe8e3;--muted:#bbbcc4;--line:#ffffff33;
- --panel:#101116;--glow:color-mix(in srgb,var(--accent) 34%,transparent);--scrollbar:#68686e;
+ --panel:#101116;--scrollbar:#68686e;
  --gutter:7vw;--side:4.5vw;--micro:clamp(11px,.78vw,15px);--inset:clamp(24px,4.5svh,72px);
  --art:url(2.webp);--portrait:url(2-portrait.webp)
 }
-:root[data-scene=horizon]{--accent:#ff9968;--art:url(0.webp);--portrait:url(0-portrait.webp)}
-:root[data-scene=nova]{--accent:#a4d8ff;--art:url(3.webp);--portrait:url(3-portrait.webp)}
-:root[data-scene=eclipse]{--accent:#ffb76e;--art:url(1.webp);--portrait:url(1-portrait.webp)}
-:root[data-phase=star]{--accent:#ffac68;--art:url(star.webp);--portrait:url(star-portrait.webp)}
-:root[data-phase=giant]{--accent:#ffcd93;--art:url(giant.webp);--portrait:url(giant-portrait.webp)}
+/* Keep scene changes local. The article sections have their own fixed accents. */
+[data-scene=horizon] #space{--art:url(0.webp);--portrait:url(0-portrait.webp)}
+[data-scene=nova] #space{--art:url(3.webp);--portrait:url(3-portrait.webp)}
+[data-scene=eclipse] #space{--art:url(1.webp);--portrait:url(1-portrait.webp)}
+[data-phase=star] #space{--art:url(star.webp);--portrait:url(star-portrait.webp)}
+[data-phase=giant] #space{--art:url(giant.webp);--portrait:url(giant-portrait.webp)}
+#horizon,#work,[data-scene=horizon] :is(#header,dialog){--accent:#ff9968}
+#nova,.pad,[data-scene=nova] :is(#header,dialog){--accent:#a4d8ff}
+#transit,#contact,[data-scene=eclipse] :is(#header,dialog){--accent:#ffb76e}
+[data-phase=star] :is(#nova,#header,dialog){--accent:#ffac68}
+[data-phase=giant] :is(#transit,#header,dialog){--accent:#ffcd93}
+main>*,#contact,dialog{--glow:color-mix(in srgb,var(--accent) 34%,transparent)}
 body{isolation:isolate}
 /* Keep the drawing surface stable when mobile browser controls slide in.
    Only move the finished layer to centre it in the visible viewport. */
@@ -26,25 +33,41 @@ body{isolation:isolate}
 #space:before{z-index:1;background:radial-gradient(ellipse 44% 20% at 52% 34%,#030710ba,transparent),linear-gradient(transparent 25%,#0508125e 40%,transparent 53%);opacity:var(--opening,1)}
 #space:after{background:#03060c;opacity:var(--shade)}
 .vignette{background:linear-gradient(#02050a70,transparent 18%,transparent 76%,#020408ae)}
-.vignette:before{opacity:var(--reading);background:linear-gradient(90deg,transparent 5%,#030610d9 48%,#040711c9)}
-#header{padding-block:clamp(18px,3.4svh,60px);background:linear-gradient(#02040a77,transparent);text-shadow:0 1px 7px #040609}
+.vignette:before{opacity:var(--reading);background:linear-gradient(90deg,transparent 5%,#030610d9 48%,#040711c9);will-change:opacity}
+/* Still frames already have a dark overlay behind the reading sections. */
+#space.fallback .vignette:before{display:none}
+#space.fallback ~ main .portrait{mix-blend-mode:normal}
+#header{background:linear-gradient(#02040a77,transparent);text-shadow:0 1px 7px #040609}
 #header.solid{background:linear-gradient(#03050c 0%,#03050cee 55%,transparent);padding-bottom:38px;pointer-events:none}
 #header.solid :is(a,button,#nav){pointer-events:auto}
+/* Move the desktop controls without laying out the header on every frame. */
+@media(min-width:1001px) and (min-height:561px) and (min-aspect-ratio:9/10){
+ #header:not(.solid){--drop:calc(clamp(18px,3.4svh,60px) - 16px);padding-bottom:calc(16px + 2 * var(--drop))}
+ #header>:not(.progress){translate:0 var(--drop,0px);transition:translate .5s}
+}
 #nav{font-size:clamp(14px,1vw,20px);gap:3vw}
 #nav .resume{gap:.35em}
 #nav .resume:after{display:none}
 @media(min-width:801px) and (max-width:940px){#nav{gap:2.3vw}#header .header-right{gap:6px}}
 .resume svg{color:var(--accent)}
 .mark img{width:clamp(48px,4.2vw,82px)}
-.talk{gap:1.3em;height:3.15em;font-size:clamp(14px,1vw,18px);text-shadow:none}
-.progress{position:absolute;top:0;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.talk{gap:1.1em;height:3.15em;font-size:clamp(14px,1vw,18px);text-shadow:none;background:var(--ink);color:var(--paper)}
+.talk svg{transition:translate .25s var(--ease)}
+@media(hover:hover){
+ #header .talk:hover{background:var(--accent)}
+ .talk:hover svg{translate:2px -2px}
+}
+.progress{position:absolute;top:0;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0);will-change:transform}
 .header-right{gap:16px}
-#pause{border-radius:50%;width:42px;height:42px;display:grid;place-items:center;color:var(--soft)}
+#pause{border-radius:50%;width:42px;height:42px;display:grid;place-items:center;color:var(--soft);border:1px solid #ffffff40}
 #mute{display:none;position:absolute;left:calc(var(--side) + clamp(48px,4.2vw,82px) + 10px);width:40px;height:40px;color:var(--accent);border-radius:50%}
 #header.solid #mute:not([hidden]){display:grid;place-items:center}
-@media(max-width:363px){#header.solid .talk svg{display:none}}
+@media(max-width:363px){
+ #header.solid .talk{padding-inline:12px}
+ #header.solid .talk svg{display:none}
+}
 #mute:hover,#pause:hover{background:#ffffff1c}
-#pause svg{width:1.1em;stroke-width:2.1}
+#pause svg{width:17px;height:17px;stroke-width:2.1}
 #pause[aria-pressed=true] svg:first-child,#pause[aria-pressed=false] svg+svg{display:none}
 
 #home,.passage,#contact{height:100svh;position:relative;overflow:clip}
@@ -55,6 +78,7 @@ body{isolation:isolate}
 :root[data-phase=star] #nova .before,:root[data-phase=giant] #transit .before{display:inline}
 @media(max-width:410px){.pass-window .next-stop{font-size:9px;gap:.5em}.pass-window .plate{font-size:9px;gap:6px}}
 .intro{position:absolute;left:0;right:0;top:30.5%;translate:0 -50%;text-align:center;transform-origin:center 150%}
+[data-scene=galaxy]:not(.still) .intro,[data-scene=galaxy]:not(.still) h1 b{will-change:transform}
 .eyebrow{justify-content:center;gap:1.45em;font-size:clamp(11px,.88vw,20px);letter-spacing:.19em;font-weight:400;margin-bottom:clamp(10px,1.9svh,40px);text-shadow:0 1px 10px #000}
 .eyebrow:before,.eyebrow:after{content:'';height:1px;width:4em;background:linear-gradient(90deg,transparent,#fff8)}
 .eyebrow:after{rotate:180deg}
@@ -135,10 +159,11 @@ h2 em{font-style:normal;color:var(--accent)}
 }
 @media(max-width:1000px),(max-aspect-ratio:9/10){
  :root{--gutter:6vw;--side:6vw;--inset:max(21px,env(safe-area-inset-bottom))}
- #header{padding-block:16px;transition:background .5s}
+ #header{padding-block:16px}
  #nav{font-size:30px;gap:4px}
  .header-right{gap:10px}
  .talk{font-size:13px;height:40px;gap:.8em}
+ #pause{width:40px;height:40px}
  .intro{top:30%}
  .eyebrow{font-size:clamp(9px,2.45vw,14px);gap:1em;letter-spacing:.105em;margin-bottom:2.4svh}
  .eyebrow:before,.eyebrow:after{display:none}

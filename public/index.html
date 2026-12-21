@@ -123,24 +123,64 @@
 <p class="reveal">Working in IT support taught me to retrace the steps that led to a problem. I use that habit in Figma and in code, testing what happens when someone changes a filter, goes back a step or opens the same page on a phone.</p>
 <div class="cv-links"><a class="cta" href="Ashwin_Biju_UI_UX_Resume.pdf" download>Download CV <svg><use href="#download"/></svg></a><a href="Ashwin_Biju_UI_UX_Resume.pdf" target="_blank" rel="noopener">View PDF <svg><use href="#ne"/></svg></a></div>
 </div>
-<div class="skills reveal"><div><h3>Design</h3><p>Figma, user flows, wireframes, interactive prototypes, visual hierarchy, typography, colour and accessibility.</p></div>
-<div><h3>Development</h3><p>React, Next.js, TypeScript, Tailwind CSS, reusable components, responsive layouts, Motion, GSAP and Git.</p></div><div><h3>Creative coding</h3><p>Real-time lighting, custom GLSL shaders and particle systems in Three.js.</p></div></div>
+<div class="skills reveal">
+ <div><h3><svg aria-hidden="true" viewBox="0 0 28 28"><path d="m4 4 14 4 4 9-5 5-9-4ZM4 4l8 8m5 10 2 3 6-6-3-2"/><circle cx="13.5" cy="13.5" r="2.2"/></svg>Design</h3>
+ <p>Figma, user flows, wireframes, interactive prototypes, visual hierarchy, typography, colour and accessibility.</p></div>
+ <div><h3><svg aria-hidden="true" viewBox="0 0 28 28"><path d="m8 8-6 6 6 6m12-12 6 6-6 6M16.5 4l-5 20"/></svg>Development</h3>
+ <p>React, Next.js, TypeScript, Tailwind CSS, reusable components, responsive layouts, Motion, GSAP and Git.</p></div>
+ <div><h3><svg aria-hidden="true" viewBox="0 0 28 28"><path d="m14 2 11 6v12l-11 6-11-6V8Zm0 24V14L3 8m22 0-11 6M8.5 5l11 6v6"/></svg>Creative coding</h3>
+ <p>Real-time lighting, custom GLSL shaders and particle systems in Three.js.</p></div>
+</div>
 </section>
 <section class="pad" id="services" aria-labelledby="services-title">
 <div class="label reveal"><svg><use href="#star"/></svg>03 / Services</div>
 <h2 class="reveal" id="services-title">What I can <em>build for you.</em></h2>
 <div class="services-grid">
-<div class="offers" role="group" aria-label="Explore services">
-<button aria-pressed="true"><small>01</small>Product design<svg><use href="#arr"/></svg></button>
-<button aria-pressed="false"><small>02</small>Web design<svg><use href="#arr"/></svg></button>
-<button aria-pressed="false"><small>03</small>Prototyping<svg><use href="#arr"/></svg></button>
-<button aria-pressed="false"><small>04</small>E-commerce<svg><use href="#arr"/></svg></button>
-<button aria-pressed="false"><small>05</small>Front-end development<svg><use href="#arr"/></svg></button>
-<button aria-pressed="false"><small>06</small>Design QA<svg><use href="#arr"/></svg></button>
+<div class="offers" role="tablist" aria-label="Explore services" aria-orientation="vertical">
+<button id="tab-product" role="tab" aria-selected="true" aria-controls="service-product"><small aria-hidden="true">01</small>Product design<svg aria-hidden="true"><use href="#arr"/></svg></button>
+<button id="tab-web" role="tab" aria-selected="false" aria-controls="service-web" tabindex="-1"><small aria-hidden="true">02</small>Web design<svg aria-hidden="true"><use href="#arr"/></svg></button>
+<button id="tab-prototype" role="tab" aria-selected="false" aria-controls="service-prototype" tabindex="-1"><small aria-hidden="true">03</small>Prototyping<svg aria-hidden="true"><use href="#arr"/></svg></button>
+<button id="tab-shop" role="tab" aria-selected="false" aria-controls="service-shop" tabindex="-1"><small aria-hidden="true">04</small>E-commerce<svg aria-hidden="true"><use href="#arr"/></svg></button>
+<button id="tab-code" role="tab" aria-label="Front-end development" aria-selected="false" aria-controls="service-code" tabindex="-1"><small aria-hidden="true">05</small><span>Front-end<span> development</span></span><svg aria-hidden="true"><use href="#arr"/></svg></button>
+<button id="tab-qa" role="tab" aria-selected="false" aria-controls="service-qa" tabindex="-1"><small aria-hidden="true">06</small>Design QA<svg aria-hidden="true"><use href="#arr"/></svg></button>
 </div>
 <div class="service-preview">
-<div class="instrument" aria-hidden="true"><svg viewBox="0 0 320 220"><g id="orbits"></g><use href="#star" x="150" y="100" height="20" width="20"/></svg></div>
-<div class="service-text" aria-live="polite"><h3></h3><p></p><button aria-haspopup="dialog"></button></div>
+<div class="service-text" id="service-product" role="tabpanel" aria-labelledby="tab-product">
+ <img src="services.svg#product" loading="lazy" width="600" height="300" alt="">
+ <h3>Product design</h3>
+ <p>I turn user flows into screens and reusable Figma components. In Orbit, I paired account balances with a breakdown of monthly spending.</p>
+ <button data-study="0" aria-haspopup="dialog">View Orbit case study <svg aria-hidden="true"><use href="#ne"/></svg></button>
+</div>
+<div class="service-text" id="service-web" role="tabpanel" aria-labelledby="tab-web" aria-hidden="true">
+ <img src="services.svg#web" loading="lazy" width="600" height="300" alt="">
+ <h3>Responsive web design</h3>
+ <p>I design around the action a visitor wants to take. For Catalyst Creative, I made it easy to book a strategy call on both phone and desktop.</p>
+ <button data-study="3" aria-haspopup="dialog">View Catalyst Creative case study <svg aria-hidden="true"><use href="#ne"/></svg></button>
+</div>
+<div class="service-text" id="service-prototype" role="tabpanel" aria-labelledby="tab-prototype" aria-hidden="true">
+ <img src="services.svg#prototype" loading="lazy" width="600" height="300" alt="">
+ <h3>Interactive prototypes</h3>
+ <p>I connect screens with working controls. In Orbit, you can change your monthly budget and see how much you have left to spend.</p>
+ <button data-study="0" aria-haspopup="dialog">View Orbit case study <svg aria-hidden="true"><use href="#ne"/></svg></button>
+</div>
+<div class="service-text" id="service-shop" role="tabpanel" aria-labelledby="tab-shop" aria-hidden="true">
+ <img src="services.svg#shop" loading="lazy" width="600" height="300" alt="">
+ <h3>E-commerce design</h3>
+ <p>I design the steps from discovery to checkout. Kesarā’s scent finder uses two questions to help shoppers choose a fragrance online.</p>
+ <button data-study="1" aria-haspopup="dialog">View Kesarā case study <svg aria-hidden="true"><use href="#ne"/></svg></button>
+</div>
+<div class="service-text" id="service-code" role="tabpanel" aria-labelledby="tab-code" aria-hidden="true">
+ <img src="services.svg#code" loading="lazy" width="600" height="300" alt="">
+ <h3>Front-end development</h3>
+ <p>I build responsive interfaces with React and Next.js. For Z AXIS, I built a machinery catalogue and three enquiry forms.</p>
+ <button data-study="2" aria-haspopup="dialog">View Z AXIS case study <svg aria-hidden="true"><use href="#ne"/></svg></button>
+</div>
+<div class="service-text" id="service-qa" role="tabpanel" aria-labelledby="tab-qa" aria-hidden="true">
+ <img src="services.svg#qa" loading="lazy" width="600" height="300" alt="">
+ <h3>Design QA</h3>
+ <p>I compare the build with the design, test keyboard and touch controls, and check what happens when someone goes back or changes a selection.</p>
+ <button data-study="1" aria-haspopup="dialog">View Kesarā case study <svg aria-hidden="true"><use href="#ne"/></svg></button>
+</div>
 </div>
 </div>
 <div class="process reveal">

@@ -9,19 +9,19 @@ body{background:var(--paper);color:var(--ink);font:500 16px/1.5 Manrope,Arial,sa
 button,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;color:inherit;text-decoration:none}
 button{border:0;background:none;font:inherit;cursor:pointer;padding:0}
 a,button{transition:color .27s,background-color .27s,border-color .27s,transform .35s var(--ease)}
-a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
 svg{display:block;width:1.25em;height:1.25em;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
 .left{rotate:180deg}.up{rotate:-90deg}.down{rotate:90deg}
 .skip{position:fixed;top:-100px;left:20px;background:#fff;color:#111;padding:14px;z-index:50}.skip:focus{top:20px}
 #header,#nav,.header-right,.talk,.cta,.resume,.controls,.circle,#sound,.wave,.eyebrow,.label,.caption,summary,.links,.links a,.base,.base a,.menu{display:flex;align-items:center}
-#header{position:fixed;z-index:20;top:0;left:0;right:0;padding:clamp(24px,4.2vh,56px) var(--side);justify-content:space-between;transition:background .5s,padding .5s}
-#header.solid{padding-block:16px}
+#header{position:fixed;z-index:20;top:0;left:0;right:0;padding:16px var(--side);justify-content:space-between}
 .mark img{width:clamp(57px,4.5vw,84px);height:auto;display:block}
 #nav{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(26px,3.55vw,70px);font-size:clamp(15px,1.1vw,20px);font-weight:550}
 #nav a{position:relative;padding-block:10px}
-#nav a:after{content:"";position:absolute;bottom:0;height:4px;width:4px;left:49%;border-radius:50%;background:var(--accent);opacity:0;transition:opacity .35s}
-#nav a:hover:after,#nav a.active:after{opacity:1}
-.talk,.circle{border:1px solid #ffffff50;border-radius:50px;justify-content:center;background:#06070e20;backdrop-filter:blur(7px)}
+#nav a:after{content:"";position:absolute;bottom:2px;height:2px;left:0;right:0;border-radius:1px;background:var(--accent);transform:scaleX(0);transition:transform .28s var(--ease)}
+#nav a:hover:after,#nav a[aria-current]:after{transform:scaleX(1)}
+#nav a[aria-current]{color:var(--accent)}
+.talk,.circle{border:1px solid #ffffff50;border-radius:50px;justify-content:center;background:#06070e59}
 .talk{font-size:clamp(14px,1.06vw,19px);font-weight:600;line-height:1;padding:0 1.45em;height:3.22em;gap:1.1em}
 .talk svg,.resume svg{width:1.13em;height:1.13em;stroke-width:1.8}
 .menu{display:none}
@@ -61,13 +61,21 @@ h2{font-weight:550;font-size:clamp(50px,6.15vw,120px);line-height:1.06;letter-sp
 .bodycopy>p{font-size:clamp(19px,1.65vw,32px);color:var(--soft);letter-spacing:-.024em;line-height:1.58;margin:0 0 1.1em;max-width:52ch}
 .skills{display:grid;grid-template-columns:1fr 1fr;gap:3.5vw;margin-top:55px}
 .skills div{border-top:1px solid var(--line);padding-top:24px}
+.skills h3{display:flex;align-items:center;gap:.55em}
+.skills svg{color:var(--accent)}
 h3{font-size:clamp(20px,1.6vw,32px);letter-spacing:-.03em;font-weight:570}
 .skills p,.history p,.copy p{font-size:clamp(16px,1.16vw,22px);color:var(--muted);line-height:1.7;margin-top:10px}
 details{border-top:1px solid var(--line)}
 details:last-of-type{border-bottom:1px solid var(--line)}
 summary{list-style:none;padding:24px 0;font-size:clamp(22px,2vw,44px);letter-spacing:-.04em}
 summary::-webkit-details-marker{display:none}
-summary svg{width:1em;color:var(--accent);transition:rotate .3s}
+summary::-webkit-details-marker{display:none}
+summary svg{
+ width:clamp(31px,1.55em,48px);height:auto;aspect-ratio:1;box-sizing:border-box;
+ padding:.28em;color:var(--accent);border:1px solid #a4d8ff55;border-radius:50%;
+ transition:rotate .3s var(--ease),background-color .2s,color .2s
+}
+summary:hover svg,details[open]>summary svg{background:var(--accent);color:#081424}
 [open] summary svg{rotate:45deg}
 .history{padding:4px 0 40px}
 .history article+article{margin-top:30px}

@@ -26,7 +26,10 @@ function updateNavigation(y,height,end,ranges){
  const next=ranges.findIndex(([top,bottom])=>top<=cursor&&bottom>cursor)
  if(selected!==next){
    selected=next
-   tabs.forEach((a,i)=>a.classList.toggle('active',i===selected))
+   tabs.forEach((a,i)=>{
+     if(i===selected)a.setAttribute('aria-current','location')
+     else a.removeAttribute('aria-current')
+   })
  }
 }
 all('h1 b').forEach((el,i)=>reveal(el,38,740,i*75))
@@ -163,7 +166,7 @@ directory.forEach((button,k)=>{
 })
 let lastIndex=-1
 function syncWork(fraction){
- if(!showcase.matches||document.querySelector('dialog[open]'))return
+ if(!showcase.matches)return
  const count=visibleProjects.length
  const k=visibleProjects[Math.min(count-1,Math.floor(fraction*count))]
  if(lastIndex===k)return
@@ -297,33 +300,30 @@ all('.resume').forEach(a=>a.onclick=e=>{
  reveal(dialog,25,400)
 })
 
-// Use real project examples to show what each service delivers.
-const offerings=[
- ['Product design','I map the decisions behind a dashboard or app, then turn those flows into wireframes, screen layouts and reusable Figma components.',0],
- ['Responsive web design','I organise the content around a visitor’s next step, then design layouts for phone and desktop. For Catalyst, that step was booking a strategy call.',3],
- ['Interactive prototypes','I connect Figma screens and build working interactions when a task depends on real input. In Orbit you can edit a budget and see what remains.',0],
- ['E-commerce design','I design the journey from discovery to checkout. Kesarā uses two sensory questions to help a shopper choose a fragrance online.',1],
- ['Front-end development','I build responsive React and Next.js interfaces, from reusable components to working enquiry forms and deployment.',2],
- ['Design QA','I compare the build with the design, check keyboard and touch controls, and test what happens when people go back or change a selection.',1]
-]
-const choices=all('.offers button'),sample=$('.service-text button')
+const choices=all('.offers [role=tab]')
+const servicePanels=choices.map(tab=>document.getElementById(tab.getAttribute('aria-controls')))
+const compactServices=matchMedia('(max-width:760px)')
 function chooseService(index){
- const [title,summary,id]=offerings[index]
- choices.forEach((el,i)=>el.setAttribute('aria-pressed',i===index))
- $('.service-text h3').textContent=title
- $('.service-text p').textContent=summary
- sample.innerHTML='See '+caseNames[id]+' case study <svg><use href="#ne"/></svg>'
- sample.onclick=()=>navigateCase(id)
- const paths=$('#orbits')
- paths.innerHTML=Array.from({length:21},(_,k)=>{
-   const angle=(k-10)*[4,1.9,8,5.4,2.6,7][index]-19
-   const radius=23+index*3+Math.abs(10-k)*2.9
-   return '<ellipse cx="160" cy="110" rx="'+(104+16*Math.cos(k*.28+index))+'" ry="'+radius+'" transform="rotate('+angle+' 160 110)" />'
- }).join('')
- if(!still)paths.animate([{opacity:0,transform:'scale(.78)'},{opacity:1,transform:'scale(1)'}],{duration:550,easing:ease})
+ if(choices[index].getAttribute('aria-selected')==='true')return
+ choices.forEach((tab,i)=>{
+   tab.tabIndex=i===index?0:-1
+   tab.setAttribute('aria-selected',i===index)
+   servicePanels[i].setAttribute('aria-hidden',i!==index)
+ })
+ reveal(servicePanels[index],9,360)
 }
-choices.forEach((b,i)=>b.onclick=()=>chooseService(i))
-chooseService(0)
+choices.forEach((tab,i)=>{
+ tab.onclick=()=>chooseService(i)
+ tab.onkeydown=e=>{
+   const row=compactServices.matches?2:1
+   const next={ArrowUp:i-row,ArrowDown:i+row,ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:choices.length-1}[e.key]
+   if(next===undefined)return
+   e.preventDefault()
+   const index=(next+choices.length)%choices.length
+   choices[index].focus()
+   chooseService(index)
+ }
+})
 for(const link of all('#faq a[href^="#project/"]'))link.onclick=e=>{
  e.preventDefault()
  navigateCase(slugs.indexOf(link.hash.slice(9)))
