@@ -1,4 +1,5 @@
 import open from './browser.mjs'
+import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 const b=await open(),p=await b.newPage({viewport:{width:1440,height:840},reducedMotion:'reduce'});
@@ -30,7 +31,18 @@ await click('.menu')
 assert(await $('#nav .resume').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
 await p.keyboard.press('Escape')
 await p.setViewportSize({width:1440,height:900})
-await click('.resume');assert.equal(await $('#case-title').textContent(),'Ashwin Biju.');await click('#more');await p.waitForTimeout(120);assert(p.url().endsWith('#experience'));await p.evaluate(()=>window.scrollTo(0,0))
+await click('.resume')
+assert.equal(await $('#case-title').textContent(),'Ashwin Biju.')
+const pdf='Ashwin_Biju_UI_UX_Resume.pdf'
+assert.equal(await $('#case .cv-links [download]').getAttribute('href'),pdf)
+assert.equal(await $('#case .cv-links [target="_blank"]').getAttribute('href'),pdf)
+if(p.url().startsWith('http')){
+ const [resume]=await Promise.all([p.waitForEvent('download'),click('#case .cv-links [download]')])
+ assert.equal(resume.suggestedFilename(),pdf)
+ assert.deepEqual(fs.readFileSync(await resume.path()),fs.readFileSync('public/'+pdf))
+ console.log('Downloaded CV matches supplied PDF')
+}
+await click('#more');await p.waitForTimeout(120);assert(p.url().endsWith('#experience'));await p.evaluate(()=>window.scrollTo(0,0))
 await p.setViewportSize({width:390,height:844})
 assert.equal(await $('[data-pick],#cycle-theme,#next,#prev').count(),0)
 await click('.scroll-note')
@@ -55,6 +67,11 @@ for(const width of [390,1440]){
  await p.setViewportSize({width,height:width===390?844:900})
  await p.evaluate(()=>document.querySelector('#work').scrollIntoView())
  const select=async i=>{if(width>900)await click('[data-index="'+i+'"]')}
+ await click('[data-filter="design"]')
+ assert.equal(await $('.project-card:not([hidden])').count(),2)
+ await click('[data-filter="client"]')
+ assert.equal(await $('.project-card:not([hidden])').count(),2)
+ await click('[data-filter="all"]')
  await select(0)
  await click('[data-id="3"]')
  for(const name of (width===390?['mobile','home','insight','services']:['home','insight','services','mobile'])){
@@ -107,26 +124,29 @@ for(const width of [390,1440]){
  await escape()
  await select(3)
  await click('[data-id="1"]')
- await click('[data-forma="search"]')
- await $('.fo-search input').fill('green')
- assert.equal(await $('.fo-card').count(),1)
- await click('[data-forma="view"]')
- await click('[aria-label="Moss"]')
- await click('[data-forma="add"]')
- await has('.fo-items',/Moss/)
- await click('[data-forma="more"]')
- await click('[data-forma="checkout"]')
- await click('[data-forma="express"]')
- await has('.fo-total',/38,550/)
+ const store=p.frameLocator('#screen iframe')
+ const go=dest=>store.locator('[data-go="'+dest+'"]').first().click()
+ await go('finder')
+ await go('bloom')
+ await go('rec0')
+ await go('p0')
+ await go('bag0a')
+ await go('bag0b')
  if(width>680){
-  await click('[data-mode="desktop"]')
-  await has('.fo-total',/38,550/)
+   await click('[data-mode="phone"]')
+   await p.waitForFunction(()=>document.getElementById('screen').clientWidth===390)
+   assert.match(await store.locator('body').innerText(),/6,900/)
+   await click('[data-mode="desktop"]')
+   await p.waitForFunction(()=>document.getElementById('screen').clientWidth>980)
  }
- await click('[data-forma="confirm"]')
- await has('.fo-main',/Demo complete/)
- await p.keyboard.press('r')
- await visible('.fo-product')
+ await go('address0b')
+ await go('pay0b')
+ await go('done0b')
+ assert.match(await store.locator('body').innerText(),/Thank you, Asha/)
+ await click('#reset')
+ await store.locator('[data-go="finder"]').first().waitFor()
  await click('#exit-player')
+ assert.match(await $('#figma-link').getAttribute('href'),/EpvL8kJK8U1DqxeKla365o/)
  await select(1)
  await click('[data-id="2"]')
  const files=width===390?['mobile','home','systems','about']:['home','systems','about','mobile']
@@ -158,6 +178,14 @@ for(const width of [390,1440]){
  }
  console.log('Both prototypes, case studies and all Catalyst and Z AXIS captures passed at',width)
 }
+await click('#nav [href="#services"]')
+await click('.offers button:nth-child(4)')
+await has('.service-text h3',/E-commerce/)
+await click('.service-text button')
+await has('#case-title',/Kesarā/)
+assert(p.url().endsWith('#project/kesara'))
+await escape()
+await $('#case').waitFor({state:'hidden'})
 for(const el of await $('summary').all())await el.click()
 await p.evaluate(()=>document.querySelector('#about').scrollIntoView())
 const portrait=$('#about .portrait img')
@@ -177,7 +205,7 @@ const travel=async (page,id,scene,phase=scene,fraction=0)=>{
 const journey=[
  ['home','galaxy'],['horizon','horizon'],['work','horizon'],
  ['nova','nova','star'],['nova','nova','nova',.35],
- ['about','nova'],['experience','nova'],
+ ['about','nova'],['services','nova'],['experience','nova'],['faq','nova'],
  ['transit','eclipse','giant'],['transit','eclipse','eclipse',.58],['contact','eclipse']
 ]
 assert.equal(await $('#space.ready').count(),0)
@@ -218,6 +246,9 @@ assert.equal(await $('.current .project').getAttribute('data-id'),'1')
 await click('.talk')
 await p.waitForFunction(()=>getComputedStyle(document.querySelector('.totality')).opacity==='1'&&document.documentElement.dataset.scene==='eclipse')
 assert(await $('.mail a').evaluate(a=>a.href.startsWith('mailto:')&&a.getBoundingClientRect().bottom<=innerHeight))
+await click('#privacy')
+await has('#case-title',/Privacy/)
+await escape()
 await click('#pause')
 assert.equal(await $('#pause').getAttribute('aria-pressed'),'true')
 await p.reload()

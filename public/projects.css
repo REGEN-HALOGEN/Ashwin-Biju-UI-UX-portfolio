@@ -22,18 +22,11 @@
 .project-links svg{width:1.1em}
 .catalyst{--mist:#dd982e59}
 .orbit{--mist:#9892ff6b}
-.forma{--mist:#ef68295c}
+.kesara{--mist:#ba392682}
 .axis{--mist:#82bce361}
-.poster.catalyst img{position:absolute;box-shadow:0 0 0 1px #ffffff3d,0 3cqw 9cqw #0007}
+.poster:is(.catalyst,.kesara) img{position:absolute;box-shadow:0 0 0 1px #ffffff3d,0 3cqw 9cqw #0007}
 .project .axis-desktop{width:87%;left:4.7%;top:13%;border-radius:1.4cqw;transform:perspective(190cqw) rotateY(7deg) rotateZ(-4deg)}
 .project .axis-mobile{width:21%;top:30%;right:6%;border-radius:3cqw;transform:rotate(5deg);outline:.55cqw solid #141517;box-shadow:0 0 0 .8cqw #aba994,0 3cqw 6cqw #14293b50!important}
-.project .phone{width:32%;scale:.91;padding:4cqw 1.6cqw 3cqw;border-radius:4cqw;box-shadow:0 0 0 .65cqw #201d1c,0 0 0 .92cqw #847e7a,2cqw 6cqw 14cqw #74260470}
-.project .phone:before{height:1.45cqw;top:1cqw}
-.project .phone strong{font-size:3.3cqw}
-.project .phone strong span{font-size:1.4cqw}
-.project .phone img{margin:1.8cqw auto;border-radius:1.7cqw}
-.project .model,.project .mini{font-size:1.8cqw}
-.project .mini{margin-top:3cqw;padding:1.7cqw 2.4cqw}
 .project .orbit img{width:85%;top:13%;left:8%}
 @media(max-width:900px),(max-height:640px){
  #work{height:auto;padding:94px 0}
@@ -84,7 +77,6 @@
 .project-action svg{width:1.18em;height:1.18em}
 .caption{gap:12px}
 .caption .circle{transition:background .3s,border-color .3s,color .3s,transform .5s var(--ease)}
-.poster.forma .phone{translate:4% -4%}
 .axis img{position:absolute;box-shadow:0 4cqw 10cqw #11283952}
 .axis-desktop{
   width:120%;left:7%;top:12%;border-radius:2.1cqw;

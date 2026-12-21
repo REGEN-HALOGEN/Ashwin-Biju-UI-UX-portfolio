@@ -93,23 +93,34 @@ reduced.onchange=()=>{
 }
 setStill(still)
 const dialog=$('#case'),area=$('#case-body')
-const caseNames=['Orbit','Forma','Z AXIS','Catalyst Creative']
+const caseNames=['Orbit','Kesarā','Z AXIS','Catalyst Creative']
 const copy=[
 ['UI/UX concept · Personal finance','A balance on its own can hide a month of heavy spending. I wanted someone to be able to move from “How much do I have?” to “Where did it go?” without leaving the dashboard.',
 '<h3>One overview, two levels of detail</h3><p>I paired income and spending in the same chart. The budget shows what’s left in rupees as well as a percentage. Category labels make the chart readable without relying on colour alone.</p><h3>From a category to a purchase</h3><p>The transactions view puts merchant search next to account and category filters. You can open an individual purchase or adjust the monthly budget and see how much is left.</p>'],
-['UI/UX concept · Mobile commerce','How much does someone need to remember between choosing an item and paying for it? I mapped a path from browsing and filtering to product details, the bag and checkout.',
-'<h3>Keep the choice in sight</h3><p>I used wireframes to decide what stays visible at each step. In the Figma prototype, reusable product cards give shoppers a familiar way to compare items.</p><h3>A short checkout</h3><p>The fabric you pick follows the Luna Chair into your bag and through checkout. You can change the quantity and compare delivery costs before confirming a demo order. No payment is taken.</p>'],
+['Figma · Responsive e-commerce','How do you choose a fragrance without smelling it? I designed Kesarā, an Indian perfumery concept, around two ways to shop. You can go straight to a perfume or follow a scent finder built around familiar memories.',
+'<h3>From a memory to a scent</h3><p>Start with a garden in bloom or the earth after rain. A second choice narrows the suggestion. A soft, dewy garden leads to Gulab, while a richer floral choice leads to Mogra. You can go back and change your first answer.</p><h3>From discovery to checkout</h3><p>Compare the four fragrances, save a favourite or try the discovery set. The prototype carries your selection through the bag, delivery details and order review. Use the sample details to try checkout. No order is placed.</p><h3>Desktop and mobile</h3><p>The wide layout pairs the fragrance story with a landscape photograph. On a phone, the portrait crop keeps the bottle and the shopping actions together.</p>'],
 ['Front-end development · Nov 2025 – Jan 2026','I built a responsive website for Z AXIS Pharmachine, connecting its product catalogue, company information and sales enquiries across more than ten pages.',
 '<h3>One system across 10+ pages</h3><p>I built over 20 reusable components using Next.js, React, TypeScript and Tailwind CSS. I used GSAP and Framer Motion for page interactions and connected three enquiry forms to SMTP.</p><h3>Making product pages discoverable</h3><p>I implemented server-side rendering, page metadata, JSON-LD, Open Graph, a sitemap and robots.txt. Automated builds on Vercel handled deployment.</p>'] ,
 ['Front-end development · Agency website','I built the website for Catalyst Creative Agency. Founders can explore the agency’s approach to social media, compare services and book a strategy call.',
 '<h3>Two ways into the site</h3><p>Someone ready to talk can book a call from the opening screen. For a founder still weighing their options, the navigation follows the page from the agency’s approach to its services, work and case studies.</p><h3>Drag to sharpen</h3><p>The interaction shows what a clear message does for a brand. Moving the divider trades a wall of competing words for one focused beam of light.</p><video controls muted loop playsinline preload="none" poster="catalyst/insight.webp" aria-label="Silent demonstration of the Drag to Sharpen interaction" src="catalyst/sharpen.webm"></video><h3>Making room on a phone</h3><p>On smaller screens the headline wraps and the introduction moves above the calls to action. The compact navigation stays within thumb reach at the bottom.</p>']
 ]
 const order=[3,2,0,1]
-const slugs=['orbit','forma','z-axis','catalyst']
+const slugs=['orbit','kesara','z-axis','catalyst']
 const originalTitle=document.title
 const showcase=matchMedia('(min-width:901px) and (min-height:641px)')
 const directory=all('[data-index]')
-let active=0
+let active=0,visibleProjects=[0,1,2,3]
+const filters=all('[data-filter]')
+function filterWork(group){
+ visibleProjects=group==='all'?[0,1,2,3]:group==='client'?[0,1]:[2,3]
+ filters.forEach(el=>el.setAttribute('aria-pressed',el.dataset.filter===group))
+ directory.forEach((el,k)=>{
+   el.hidden=cards[k].hidden=!visibleProjects.includes(k)
+ })
+ preview(visibleProjects[0])
+ ScrollTrigger.refresh()
+}
+filters.forEach(button=>button.onclick=()=>filterWork(button.dataset.filter))
 function preview(index){
  active=index
  directory.forEach((button,k)=>{
@@ -129,7 +140,8 @@ directory.forEach((button,k)=>{
  button.onkeydown=e=>{
    if(!['ArrowDown','ArrowUp'].includes(e.key))return
    e.preventDefault()
-   directory[(k+(e.key==='ArrowDown'?1:3))%4].focus()
+   const length=visibleProjects.length
+   directory[visibleProjects[(visibleProjects.indexOf(k)+(e.key==='ArrowDown'?1:-1)+length)%length]].focus()
  }
 })
 gsap.registerPlugin(ScrollTrigger)
@@ -137,7 +149,8 @@ ScrollTrigger.create({
  trigger:'#work',start:'top top',end:'bottom bottom',
  onUpdate(self){
    if(!showcase.matches||dialog.open||document.querySelector('dialog[open]'))return
-   const k=Math.min(3,Math.floor(self.progress*4))
+   const count=visibleProjects.length
+   const k=visibleProjects[Math.min(count-1,Math.floor(self.progress*count))]
    if(self.lastIndex!==k){
      self.lastIndex=k
      if(!cards[active].contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))preview(k)
@@ -174,10 +187,12 @@ function navigateCase(id,replace=false){
  openCase(id)
 }
 function route(){
+ if(location.hash==='#project/forma')history.replaceState(history.state,'','#project/kesara')
  const id=slugs.findIndex(s=>location.hash==='#project/'+s)
  for(const overlay of all('#player[open],#viewer[open]'))overlay.close()
  if(id!==-1){
    if(!history.state?.fromPortfolio){
+     if(!visibleProjects.includes(order.indexOf(id)))filterWork('all')
      preview(order.indexOf(id))
      const target=showcase.matches?$('#work'):cards[active]
      target.scrollIntoView({behavior:'instant',block:showcase.matches?'start':'center'})
@@ -208,7 +223,7 @@ dialog.onclose=()=>{
 }
 window.addEventListener('popstate',route)
 for(const link of all('a[href="#work"]')){
- link.addEventListener('click',()=>{if(showcase.matches)preview(0)})
+ link.addEventListener('click',()=>{if(showcase.matches)preview(visibleProjects[0])})
 }
 all('.project').forEach(button=>{
  const id=Number(button.dataset.id)
@@ -258,8 +273,50 @@ $('#copy').onclick=async()=>{
 
 all('.resume').forEach(a=>a.onclick=e=>{
  e.preventDefault()
- area.innerHTML='<div class="demoLabel">Résumé / Highlights</div><h2 id="case-title">Ashwin Biju<span>.</span></h2><div class="copy"><h3>UI/UX designer &amp; front-end developer</h3><p>I work across wireframes, interactive prototypes and responsive front ends. My tools include Figma, Next.js, React, TypeScript and Tailwind CSS.</p><h3>eClerx · IT Analyst</h3><p>August 2024 – January 2025<br>Diagnosed application and infrastructure issues for international clients.</p><h3>Project highlights</h3><p>I built Catalyst Creative’s agency site. For Z AXIS I built 20+ reusable components and three enquiry forms. My two UI/UX concepts explore a finance dashboard and mobile shopping.</p><h3>Education</h3><p>Master of Computer Applications, SIES College of Management Studies · In progress<br>B.Sc. Information Technology, Pillai College of Arts, Commerce and Science · 2024</p><a href="#experience" id="more" class="cta">Full background <svg class="down"><use href="#arr"/></svg></a></div>'
+ area.innerHTML='<div class="demoLabel">Résumé / Highlights</div><h2 id="case-title">Ashwin Biju<span>.</span></h2><div class="copy"><h3>UI/UX designer &amp; front-end developer</h3><p>I work across wireframes, interactive prototypes and responsive front ends. My tools include Figma, Next.js, React, TypeScript and Tailwind CSS.</p><h3>eClerx · IT Analyst</h3><p>August 2024 – January 2025<br>Diagnosed application and infrastructure issues for international clients.</p><h3>Project highlights</h3><p>I built Catalyst Creative’s agency site. For Z AXIS I built 20+ reusable components and three enquiry forms. I designed Orbit for everyday budgeting and Kesarā for fragrance discovery and checkout.</p><h3>Education</h3><p>Master of Computer Applications, SIES College of Management Studies · In progress<br>B.Sc. Information Technology, Pillai College of Arts, Commerce and Science · 2024</p><a href="#experience" id="more" class="cta">Full background <svg class="down"><use href="#arr"/></svg></a></div>'
+ area.querySelector('h2').insertAdjacentHTML('afterend','<div class="cv-links"><a class="cta" href="Ashwin_Biju_UI_UX_Resume.pdf" download>Download CV <svg><use href="#download"/></svg></a><a href="Ashwin_Biju_UI_UX_Resume.pdf" target="_blank" rel="noopener">View PDF <svg><use href="#ne"/></svg></a></div>')
  $('#more').onclick=()=>dialog.close()
  dialog.showModal();dialog.scrollTop=0
  if(!still)animate(dialog,{opacity:[0,1],y:[25,0]},{duration:.4,ease})
 })
+
+// Use real project examples to show what each service delivers.
+const offerings=[
+ ['Product design','I map the decisions behind a dashboard or app, then turn those flows into wireframes, screen layouts and reusable Figma components.',0],
+ ['Responsive web design','I organise the content around a visitor’s next step, then design layouts for phone and desktop. For Catalyst, that step was booking a strategy call.',3],
+ ['Interactive prototypes','I connect Figma screens and build working interactions when a task depends on real input. In Orbit you can edit a budget and see what remains.',0],
+ ['E-commerce design','I design the journey from discovery to checkout. Kesarā uses two sensory questions to help a shopper choose a fragrance online.',1],
+ ['Front-end development','I build responsive React and Next.js interfaces, from reusable components to working enquiry forms and deployment.',2],
+ ['Design QA','I compare the build with the design, check keyboard and touch controls, and test what happens when people go back or change a selection.',1]
+]
+const choices=all('.offers button'),sample=$('.service-text button')
+function chooseService(index){
+ const [title,summary,id]=offerings[index]
+ choices.forEach((el,i)=>el.setAttribute('aria-pressed',i===index))
+ $('.service-text h3').textContent=title
+ $('.service-text p').textContent=summary
+ sample.innerHTML='See '+caseNames[id]+' case study <svg><use href="#ne"/></svg>'
+ sample.onclick=()=>navigateCase(id)
+ const paths=$('#orbits')
+ paths.innerHTML=Array.from({length:21},(_,k)=>{
+   const angle=(k-10)*[4,1.9,8,5.4,2.6,7][index]-19
+   const radius=23+index*3+Math.abs(10-k)*2.9
+   return '<ellipse cx="160" cy="110" rx="'+(104+16*Math.cos(k*.28+index))+'" ry="'+radius+'" transform="rotate('+angle+' 160 110)" />'
+ }).join('')
+ if(!still)animate(paths,{opacity:[0,1],scale:[.78,1]},{duration:.55,ease})
+}
+choices.forEach((b,i)=>b.onclick=()=>chooseService(i))
+chooseService(0)
+for(const link of all('#faq a[href^="#project/"]'))link.onclick=e=>{
+ e.preventDefault()
+ navigateCase(slugs.indexOf(link.hash.slice(9)))
+}
+const localTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})
+$('#privacy').onclick=()=>{
+ area.innerHTML='<div class="demoLabel">Site information</div><h2 id="case-title">Privacy<span>.</span></h2><div class="copy"><h3>Motion preference</h3><p>This site stores your choice to pause motion in this browser.</p><h3>Interactive demos</h3><p>Orbit and Kesarā run in your browser. Use the sample details when trying checkout. The prototype does not submit orders or process payments.</p><h3>External links</h3><p>Project and social links take you to other sites. The contact link opens your email app, where you can review your message before sending.</p></div>'
+ dialog.showModal()
+ dialog.scrollTop=0
+}
+function showTime(){ $('#ist').textContent=localTime.format(new Date()) }
+showTime()
+setInterval(showTime,30000)

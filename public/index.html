@@ -3,17 +3,18 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ashwin Biju — UI/UX Designer & Front-End Developer</title>
-<meta name="description" content="Selected design and development work by Ashwin Biju. Explore Catalyst Creative, Z AXIS, Orbit and Forma, plus experience in technical support and front-end development.">
+<meta name="description" content="Selected design and development work by Ashwin Biju. Explore Catalyst Creative, Z AXIS, Orbit and Kesarā, plus experience in technical support and front-end development.">
 <meta name="theme-color" content="#030409"><meta property="og:title" content="Ashwin Biju — Design & Development"><meta property="og:description" content="UI/UX projects, interactive prototypes and front-end work."><meta property="og:image" content="/cover.jpg">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="scenes.css">
 <link rel="stylesheet" href="projects.css">
 <link rel="stylesheet" href="orbit.css">
-<link rel="stylesheet" href="forma.css">
+<link rel="stylesheet" href="portfolio.css">
 <script defer src="site.js"></script></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 <symbol id="ne" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
 <symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
 <symbol id="star" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="M20 0c1.8 15 4.8 18 20 20-15.2 2-18.2 5-20 20C18 25 15 22 0 20 15 18 18 15 20 0"/></symbol>
@@ -36,7 +37,7 @@
 <div class="progress" aria-hidden="true"></div>
 <a class="mark" href="#home" aria-label="Ashwin Biju home"><img width="64" height="40" src="mark.svg" alt=""></a>
 <button id="mute" title="Mute sound" aria-label="Mute sound" hidden><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
-<nav id="nav" aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#experience">Experience</a><a class="resume" href="#experience" aria-haspopup="dialog">Résumé <svg><use href="#ne"/></svg></a></nav>
+<nav id="nav" aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#services">Services</a><a href="#experience">Experience</a><a class="resume" href="#experience" aria-haspopup="dialog">Résumé <svg><use href="#ne"/></svg></a></nav>
 <div class="header-right"><button id="pause" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg><svg><use href="#play"/></svg></button><a class="talk" href="#contact">Let’s talk <svg><use href="#ne"/></svg></a><button aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false" class="menu"><i></i><i></i></button></div>
 </header>
 <main>
@@ -59,10 +60,15 @@
 <div class="work-index">
 <div class="label"><svg><use href="#star"/></svg>01 / Projects</div>
 <h2>Selected <em>work.</em></h2>
+<div class="filters" role="group" aria-label="Filter selected work">
+<button data-filter="all" aria-pressed="true">All work</button>
+<button data-filter="client" aria-pressed="false">Client sites</button>
+<button data-filter="design" aria-pressed="false">UI/UX</button>
+</div>
 <div class="directory" role="group" aria-label="Preview project"><button data-index="0" aria-pressed="true"><small>01</small><span>Catalyst Creative<em>Agency website · Client</em></span><svg><use href="#arr"/></svg></button>
 <button data-index="1" aria-pressed="false"><small>02</small><span>Z AXIS<em>Industrial website · Client</em></span><svg><use href="#arr"/></svg></button>
 <button data-index="2" aria-pressed="false"><small>03</small><span>Orbit<em>Personal finance · UI/UX concept</em></span><svg><use href="#arr"/></svg></button>
-<button data-index="3" aria-pressed="false"><small>04</small><span>Forma<em>Mobile shopping · UI/UX concept</em></span><svg><use href="#arr"/></svg></button></div>
+<button data-index="3" aria-pressed="false"><small>04</small><span>Kesarā<em>Indian perfumery · UI/UX concept</em></span><svg><use href="#arr"/></svg></button></div>
 </div>
 <div class="projects"><article class="project-card current">
 <button class="project" data-id="3" aria-label="View Catalyst Creative website screenshots" aria-haspopup="dialog">
@@ -70,6 +76,7 @@
 <img class="axis-mobile" loading="lazy" alt="Catalyst on mobile" src="catalyst/mobile.webp">
 <span class="project-action"><svg><use href="#gallery"/></svg>View gallery</span></span></button>
 <div class="project-info"><h3><small>01</small> Catalyst Creative</h3><p>Agency website · Client</p>
+<p class="summary">A service guide and booking flow for a creative agency.</p>
 <div class="project-links"><button class="caption" data-study="3" aria-label="Read Catalyst Creative case study" aria-haspopup="dialog">Case study <svg><use href="#arr"/></svg></button>
 <a href="https://www.catalystcreativ.in/" target="_blank" rel="noopener">Visit live site <svg><use href="#ne"/></svg></a></div></div>
 </article>
@@ -80,6 +87,7 @@
 <img class="axis-mobile" loading="lazy" alt="Z AXIS homepage on mobile" src="zaxis/mobile.webp">
 <span class="project-action"><svg><use href="#gallery"/></svg>View gallery</span></span></button>
 <div class="project-info"><h3><small>02</small> Z AXIS</h3><p>Industrial website · Client</p>
+<p class="summary">A machinery catalogue with three enquiry paths.</p>
 <div class="project-links"><button class="caption" data-study="2" aria-label="Read Z AXIS case study" aria-haspopup="dialog">Case study <svg><use href="#arr"/></svg></button>
 <a href="https://www.zaxispharmachine.com/" target="_blank" rel="noopener">Visit live site <svg><use href="#ne"/></svg></a></div></div>
 </article>
@@ -88,15 +96,18 @@
 <span class="poster orbit"><img loading="lazy" alt="Orbit finance dashboard" src="overview.webp">
 <span class="project-action"><svg><use href="#play"/></svg>Play prototype</span></span></button>
 <div class="project-info"><h3><small>03</small> Orbit</h3><p>Personal finance · UI/UX concept</p>
+<p class="summary">Explore spending and adjust a monthly budget.</p>
 <div class="project-links"><button class="caption" data-study="0" aria-label="Read Orbit case study" aria-haspopup="dialog">Case study <svg><use href="#arr"/></svg></button>
 </div></div>
 </article>
 <article class="project-card">
-<button class="project" data-id="1" aria-label="Play Forma prototype" aria-haspopup="dialog">
-<span class="poster forma"><span class="phone"><strong>Forma<span>®</span></strong><img loading="lazy" alt="Orange lounge chair" src="ember.webp"><span class="model">Luna Chair<span>₹18,900</span></span><span class="mini">Add to bag <span>+</span></span></span>
+<button class="project" data-id="1" aria-label="Play Kesarā prototype" aria-haspopup="dialog">
+<span class="poster kesara"><img class="axis-desktop" loading="lazy" alt="Kesarā’s Gulab fragrance campaign on desktop" src="kesara/desktop.jpg"><img class="axis-mobile" loading="lazy" alt="Kesarā on a phone" src="kesara/phone.jpg">
 <span class="project-action"><svg><use href="#play"/></svg>Play prototype</span></span></button>
-<div class="project-info"><h3><small>04</small> Forma</h3><p>Mobile shopping · UI/UX concept</p>
-<div class="project-links"><button class="caption" data-study="1" aria-label="Read Forma case study" aria-haspopup="dialog">Case study <svg><use href="#arr"/></svg></button>
+<div class="project-info"><h3><small>04</small> Kesarā</h3><p>Indian perfumery · UI/UX concept</p>
+<p class="summary">Find a fragrance with two questions, then try checkout.</p>
+<div class="project-links"><button class="caption" data-study="1" aria-label="Read Kesarā case study" aria-haspopup="dialog">Case study <svg><use href="#arr"/></svg></button>
+<a href="https://www.figma.com/design/EpvL8kJK8U1DqxeKla365o/Kesara?node-id=336137390-2&amp;t=xa6ThdhrlJZofufq-1" target="_blank" rel="noopener" id="figma-link">Open in Figma <svg><use href="#ne"/></svg></a>
 </div></div>
 </article></div>
 </div>
@@ -109,14 +120,42 @@
 <h2 class="reveal">I design interfaces<br>and <em>build them.</em></h2>
 <div class="portrait reveal"><img src="ashwin-biju.webp" width="1122" height="1402" loading="lazy" decoding="async" alt="Illustrated portrait of Ashwin Biju wearing black glasses, lit by a copper arc"></div>
 <div class="bodycopy">
-<p class="reveal">I’m Ashwin, an MCA student at SIES College of Management Studies. I like figuring out what someone needs to see first, whether they’re checking a balance or choosing a chair.</p>
+<p class="reveal">I’m Ashwin, an MCA student at SIES College of Management Studies. I like figuring out what someone needs to see first, whether they’re checking a balance or choosing a fragrance.</p>
 <p class="reveal">Working in IT support taught me to retrace the steps that led to a problem. I use that habit in Figma and in code, testing what happens when someone changes a filter, goes back a step or opens the same page on a phone.</p>
+<div class="cv-links"><a class="cta" href="Ashwin_Biju_UI_UX_Resume.pdf" download>Download CV <svg><use href="#download"/></svg></a><a href="Ashwin_Biju_UI_UX_Resume.pdf" target="_blank" rel="noopener">View PDF <svg><use href="#ne"/></svg></a></div>
 </div>
 <div class="skills reveal"><div><h3>Design</h3><p>Figma, user flows, wireframes, interactive prototypes, visual hierarchy, typography, colour and accessibility.</p></div>
 <div><h3>Development</h3><p>React, Next.js, TypeScript, Tailwind CSS, reusable components, responsive layouts, Motion, GSAP and Git.</p></div><div><h3>Creative coding</h3><p>Real-time lighting, custom GLSL shaders and particle systems in Three.js.</p></div></div>
 </section>
+<section class="pad" id="services" aria-labelledby="services-title">
+<div class="label reveal"><svg><use href="#star"/></svg>03 / Services</div>
+<h2 class="reveal" id="services-title">What I can <em>build for you.</em></h2>
+<div class="services-grid">
+<div class="offers" role="group" aria-label="Explore services">
+<button aria-pressed="true"><small>01</small>Product design<svg><use href="#arr"/></svg></button>
+<button aria-pressed="false"><small>02</small>Web design<svg><use href="#arr"/></svg></button>
+<button aria-pressed="false"><small>03</small>Prototyping<svg><use href="#arr"/></svg></button>
+<button aria-pressed="false"><small>04</small>E-commerce<svg><use href="#arr"/></svg></button>
+<button aria-pressed="false"><small>05</small>Front-end development<svg><use href="#arr"/></svg></button>
+<button aria-pressed="false"><small>06</small>Design QA<svg><use href="#arr"/></svg></button>
+</div>
+<div class="service-preview">
+<div class="instrument" aria-hidden="true"><svg viewBox="0 0 320 220"><g id="orbits"></g><use href="#star" x="150" y="100" height="20" width="20"/></svg></div>
+<div class="service-text" aria-live="polite"><h3></h3><p></p><button aria-haspopup="dialog"></button></div>
+</div>
+</div>
+<div class="process reveal">
+<h3>How I work</h3>
+<ol>
+<li><strong>Map the task</strong><p>I start with a decision. For Kesarā, how can someone choose a perfume they can’t smell?</p></li>
+<li><strong>Sketch the flow</strong><p>I draw each route in Figma, including the way back when someone changes their mind.</p></li>
+<li><strong>Prototype it</strong><p>I connect the screens and try the task, from the first choice to the confirmation.</p></li>
+<li><strong>Build and verify</strong><p>I check the finished interface on narrow screens, with a keyboard and with motion turned off.</p></li>
+</ol>
+</div>
+</section>
 <section class="pad split" id="experience">
-<div class="label reveal"><svg><use href="#star"/></svg>03 / Experience</div>
+<div class="label reveal"><svg><use href="#star"/></svg>04 / Experience</div>
 <div class="timeline">
 <h2 class="reveal">My <em>timeline.</em></h2>
 <details open class="reveal"><summary>Work <svg><use href="#plus"/></svg></summary>
@@ -132,7 +171,19 @@
 <article><small>Apr 2026</small><h3>Great Debate 2026 · Winner</h3></article>
 <article><small>Sep 2025 – Oct 2026</small><h3>MCA Alumni Committee · Point of contact</h3><p>I helped organise the Silver Jubilee Alumni Meet in March 2026, coordinating faculty, alumni, vendors and student volunteers.</p></article></div></details>
 <details class="reveal"><summary>Languages <svg><use href="#plus"/></svg></summary><div class="history"><p>English, Hindi, Marathi and Malayalam.</p></div></details>
-<a class="resume" href="#experience" aria-haspopup="dialog">View résumé <svg><use href="#ne"/></svg></a>
+<div class="cv-row"><p>Résumé <small>PDF · 1 page</small></p><div class="cv-links"><a class="cta" href="Ashwin_Biju_UI_UX_Resume.pdf" download>Download CV <svg><use href="#download"/></svg></a><a href="Ashwin_Biju_UI_UX_Resume.pdf" target="_blank" rel="noopener">View PDF <svg><use href="#ne"/></svg></a></div></div>
+</div>
+</section>
+<section id="faq" class="pad split">
+<div class="label"><svg><use href="#star"/></svg>05 / FAQ</div>
+<div class="timeline">
+<h2>Before we <em>start.</em></h2>
+<details><summary>What should I send with a project enquiry?<svg><use href="#plus"/></svg></summary><div class="history"><p>A short description of your audience, the action you want them to take and any deadline is enough to start. A link to the existing product helps too.</p></div></details>
+<details><summary>Can you work from my Figma design?<svg><use href="#plus"/></svg></summary><div class="history"><p>Yes. I can build the front end from your designs, including responsive layouts, interactions and reusable components. I can also design the missing screens and states.</p></div></details>
+<details><summary>Can I try a prototype without Figma?<svg><use href="#plus"/></svg></summary><div class="history"><p>Yes. Open <a href="#project/kesara">Kesarā</a> to try the scent finder or <a href="#project/orbit">Orbit</a> to edit a budget. Both run in your browser with sample data.</p></div></details>
+<details><summary>Where are you based?<svg><use href="#plus"/></svg></summary><div class="history"><p>I’m based in India and work in Indian Standard Time (UTC+5:30). Include your time zone when you write so we can find a time to talk.</p></div></details>
+<details><summary>Where can I find your CV?<svg><use href="#plus"/></svg></summary><div class="history"><p><a href="Ashwin_Biju_UI_UX_Resume.pdf" download>Download my one-page CV</a> or <a href="Ashwin_Biju_UI_UX_Resume.pdf" target="_blank" rel="noopener">open the PDF in a new tab</a>.</p></div></details>
+<a class="cta enquire" href="mailto:ashhhwin2003@gmail.com?subject=Project%20enquiry">Start a project <svg><use href="#ne"/></svg></a>
 </div>
 </section>
 <div id="transit" class="passage">
@@ -141,11 +192,11 @@
 </main>
 <footer id="contact">
 <div class="totality">
-<div class="label"><svg><use href="#star"/></svg>04 / Contact</div>
+<div class="label"><svg><use href="#star"/></svg>06 / Contact</div>
 <h2>Let’s <em>talk.</em></h2>
 <div class="links"><div class="mail"><a href="mailto:ashhhwin2003@gmail.com">ashhhwin2003@gmail.com <svg><use href="#ne"/></svg></a><button id="copy" aria-label="Copy email address" title="Copy email address"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg><span role="status"></span></button></div><a href="https://www.linkedin.com/in/ashhhwin2003/" target="_blank" rel="noopener">LinkedIn <svg><use href="#ne"/></svg></a><a href="https://github.com/REGEN-HALOGEN" target="_blank" rel="noopener">GitHub <svg><use href="#ne"/></svg></a></div>
 </div>
-<div class="base"><span>© 2026 Ashwin Biju</span><a href="#home">Back to orbit <svg class="up"><use href="#arr"/></svg></a></div>
+<div class="base"><span>© 2026 Ashwin Biju</span><nav class="footer-nav" aria-label="Footer"><a href="#work">Work</a><a href="#services">Services</a><a href="#faq">FAQ</a><button id="privacy" aria-haspopup="dialog">Privacy</button></nav><span class="local-time">India · <time id="ist"></time> IST</span><a href="#home">Back to orbit <svg class="up"><use href="#arr"/></svg></a></div>
 </footer>
 <dialog aria-labelledby="case-title" id="case"><div class="panel"><button class="close circle" aria-label="Close project"><svg><use href="#plus"/></svg></button><div id="case-body"></div></div></dialog>
 <dialog id="player" aria-labelledby="player-title">

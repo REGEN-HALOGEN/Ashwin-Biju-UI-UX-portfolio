@@ -51,16 +51,9 @@ h2{font-weight:550;font-size:clamp(50px,6.15vw,120px);line-height:1.06;letter-sp
 .caption,.base,summary{justify-content:space-between}
 .project{text-align:left;min-width:0}
 .poster{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:.88;overflow:hidden;border-radius:15px;position:relative;isolation:isolate;container-type:inline-size}
-.poster>img,.phone{transition:scale 1.1s var(--ease)}
-.project:hover .poster>img,.project:hover .phone{scale:1.06}
+.poster>img{transition:scale 1.1s var(--ease)}
+.project:hover .poster>img{scale:1.06}
 .orbit img{width:121%;position:absolute;left:9%;top:19%;border-radius:2.5cqw;box-shadow:0 30px 60px #19145542;transform:perspective(115cqw) rotateY(-13deg) rotateZ(-8deg)}
-.phone{display:block;width:53%;padding:7cqw 3cqw 6cqw;color:#131311;border-radius:7.5cqw;background:#fcf9f3;box-shadow:0 0 0 1.1cqw #232124,0 0 0 1.6cqw #847e7a,2cqw 6cqw 14cqw #74260470;transform:rotate(9deg)}
-.phone:before{content:'';position:absolute;top:1.8cqw;left:39%;width:22%;height:2.8cqw;background:black;border-radius:8cqw}
-.phone strong{font-size:6cqw;letter-spacing:-.075em}
-.phone strong span{font-size:2.5cqw;vertical-align:top}
-.phone img{display:block;width:100%;margin:2.5cqw auto 3cqw;border-radius:3cqw}
-.model,.mini{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:3.15cqw;letter-spacing:-.03em}
-.mini{background:#171616;color:#fff;margin-top:6cqw;padding:2.7cqw 4cqw;border-radius:7cqw;font-size:2.7cqw}
 .split{display:grid;grid-template-columns:31% 1fr;align-items:start}
 .split>.label{margin-top:14px}
 .split h2{font-size:clamp(48px,5.6vw,119px);margin:0 0 .65em}
@@ -110,7 +103,7 @@ dialog::backdrop{background:#010208cc;backdrop-filter:blur(10px)}
 .split{display:block}
 .split>.label{margin:0 0 28px}
 }
-@media(max-width:800px),(max-aspect-ratio:9/10){
+@media(max-width:1000px),(max-aspect-ratio:9/10){
 :root{--side:6vw;--gutter:6vw}
 #header{padding-block:20px}
 .mark img{width:50px}
@@ -134,7 +127,6 @@ dialog::backdrop{background:#010208cc;backdrop-filter:blur(10px)}
 @media(max-width:620px){
 .project{display:block;width:100%}
 .poster{aspect-ratio:1.08}
-.phone{scale:.82}.project:hover .phone{scale:.85}
 .skills{grid-template-columns:1fr;gap:25px;margin-top:32px}
 .split h2{font-size:clamp(40px,9vw,54px)}
 .bodycopy>p{font-size:18px}

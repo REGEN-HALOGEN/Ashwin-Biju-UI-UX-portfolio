@@ -125,7 +125,7 @@ h2 em{font-style:normal;color:var(--accent)}
  #experience{grid-template-columns:31% minmax(0,1fr)}
  .vignette:before{background:#02050bbd}
 }
-@media(max-width:800px),(max-aspect-ratio:9/10){
+@media(max-width:1000px),(max-aspect-ratio:9/10){
  :root{--gutter:6vw;--side:6vw;--inset:max(21px,env(safe-area-inset-bottom))}
  #header{padding-block:16px}
  #nav{font-size:30px;gap:4px}

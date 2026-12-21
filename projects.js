@@ -1,5 +1,22 @@
 import { mountOrbit } from './prototypes/orbit.js'
-import { mountForma } from './prototypes/forma.js'
+// Keep the supplied store isolated from portfolio styles and navigation.
+function mountKesara(container) {
+  const frame=document.createElement('iframe')
+  frame.title='Kesarā Indian perfumery shopping prototype'
+  frame.setAttribute('sandbox','allow-scripts')
+  frame.src='kesara/index.html'
+  container.replaceChildren(frame)
+  function receive(event) {
+    if (event.source!==frame.contentWindow) return
+    if (event.data==='exit-kesara') player.close()
+    if (event.data==='restart-kesara') start()
+  }
+  window.addEventListener('message',receive)
+  return ()=>{
+    window.removeEventListener('message',receive)
+    frame.remove()
+  }
+}
 
 const player = document.querySelector('#player')
 const screen = player.querySelector('#screen')
@@ -31,6 +48,7 @@ function hideHints() {
 }
 
 function showHints() {
+  screen.querySelector('iframe')?.contentWindow.postMessage('hints','*')
   hideHints()
   screen.classList.add('highlight-controls')
   hintTimer = setTimeout(hideHints, 1250)
@@ -48,9 +66,9 @@ function start() {
 }
 
 export function play(id) {
-  currentApp = id === 0 ? mountOrbit : mountForma
-  player.querySelector('#player-title').textContent = id === 0 ? 'Orbit' : 'Forma'
-  changeMode(id === 0 ? 'desktop' : 'phone')
+  currentApp = id === 0 ? mountOrbit : mountKesara
+  player.querySelector('#player-title').textContent = id === 0 ? 'Orbit' : 'Kesarā'
+  changeMode(id === 0 || innerWidth>680 ? 'desktop' : 'phone')
   player.showModal()
   start()
 }
@@ -152,10 +170,18 @@ export function caseDemo(container, id) {
   if (id < 2) {
     container.innerHTML = '<button class="cta"><svg><use href="#play"/></svg>Play prototype</button>'
     container.querySelector('button').onclick = () => play(id)
+    if(id===1){
+      const link=document.getElementById('figma-link').cloneNode(true)
+      link.removeAttribute('id')
+      const actions=document.createElement('div')
+      actions.className='prototype-actions'
+      actions.append(container.firstElementChild,link)
+      container.append(actions)
+    }
     const cover=document.createElement('img')
     cover.className='concept-cover'
-    cover.src=id===0?'overview.webp':'ember.webp'
-    cover.alt=id===0?'Orbit dashboard overview':'Luna Chair in Ember'
+    cover.src=id===0?'overview.webp':'kesara/desktop.jpg'
+    cover.alt=id===0?'Orbit dashboard overview':'Kesarā perfume discovery and shopping experience'
     container.append(cover)
     return
   }
