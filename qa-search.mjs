@@ -18,6 +18,12 @@ export async function checkSearch(browser,base=pathToFileURL('public/index.html'
   const robots=await get('robots.txt')
   assert(robots.includes('Sitemap: '+publicSite+'sitemap.xml'))
   assert(!/Disallow:\s*\//i.test(robots))
+  if(!local){
+   const icon=await page.request.get(new URL('favicon.png',base).href,{maxRedirects:0})
+   assert.equal(icon.status(),200)
+   assert.match(icon.headers()['content-type'],/^image\/png\b/i)
+   assert((await icon.body()).equals(readFileSync('public/favicon.png')),'Unexpected favicon contents')
+  }
   const urls=await page.evaluate(xml=>{
    const doc=new DOMParser().parseFromString(xml,'application/xml')
    if(doc.querySelector('parsererror'))throw Error('Invalid sitemap XML')
@@ -35,15 +41,16 @@ export async function checkSearch(browser,base=pathToFileURL('public/index.html'
     const meta=key=>document.querySelector('meta[name="'+key+'"],meta[property="'+key+'"]')?.content
     const graph=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph']
     const data=graph.find(item=>item.mainEntity)
+    const favicon=document.querySelector('link[rel=icon]')
     const icon=new Image()
-    icon.src=document.querySelector('link[rel=icon]').href
+    icon.src=favicon.href
     await icon.decode()
     return {
      title:document.title,summary:meta('description'),robots:meta('robots'),data,
      canonical:[...document.querySelectorAll('link[rel=canonical]')].map(el=>el.href),
      share:{url:meta('og:url'),title:meta('og:title'),image:meta('og:image'),twitter:meta('twitter:image')},
      heading:[...document.querySelectorAll('h1')].map(el=>el.innerText),
-     icon:[icon.naturalWidth,icon.naturalHeight],
+     icon:[favicon.getAttribute('href'),favicon.type,favicon.sizes.value,icon.naturalWidth,icon.naturalHeight],
      links:[...document.querySelectorAll('a[data-study]')].map(a=>[a.dataset.study,a.getAttribute('href')])
     }
    })
@@ -59,7 +66,7 @@ export async function checkSearch(browser,base=pathToFileURL('public/index.html'
    assert.equal(info.share.title,info.title)
    assert.equal(info.share.image,info.share.twitter)
    assert(info.share.image.startsWith(publicSite))
-   assert(info.icon[0]===info.icon[1]&&info.icon[0]>48)
+   assert.deepEqual(info.icon,['favicon.png','image/png','96x96',96,96])
    if(!file){
     assert.equal(info.data.mainEntity.name,'Ashwin Biju')
     assert.equal(info.data.mainEntity['@type'],'Person')
@@ -84,7 +91,7 @@ export async function checkSearch(browser,base=pathToFileURL('public/index.html'
   }
   assert.equal(titles.size,urls.length)
   assert.equal(summaries.size,urls.length)
-  console.log('Sitemap, robots.txt, metadata, structured data and five pages without JavaScript OK')
+  console.log('Sitemap, robots.txt, PNG favicon, metadata, structured data and five pages without JavaScript OK')
  }finally{await page.close()}
 
  const interactive=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'})

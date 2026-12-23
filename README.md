@@ -84,6 +84,7 @@ Run `npm ci` once, then `npm run build` after changing the homepage, case studie
 
 - Edit homepage content in public/index.html outside the generated metadata block. Edit the case studies in studies.mjs. Each study has a standalone HTML page and can open from the homepage without losing your scroll position. Older `#project/` links still work.
 - build-pages.mjs generates the homepage metadata, the four standalone pages, favicon.svg, robots.txt and [sitemap.xml](https://ashwin-biju-portfolio.vercel.app/sitemap.xml). It uses the production domain for canonical URLs and social previews. If the domain changes, update the base URL and the expected domain in qa-search.mjs.
+- After changing public/mark.svg, run `node build-pages.mjs --render-icon` and commit the updated public/favicon.png. All five pages use this 96×96 PNG for browser tabs and Google Search.
 - qa-search.mjs checks that the published pages have unique titles, resolve from the sitemap and work with JavaScript turned off. It also tests the interactive controls on direct visits.
 - main.js handles navigation, the project index, Web Animations, scroll-driven previews, case study history, résumé, clipboard and audio.
 - projects.js contains the gallery metadata and player. The Orbit concept lives in prototypes/orbit.js. Its script and stylesheet load on first use. The Kesarā export loads on demand in a sandboxed frame from public/kesara/index.html. Its desktop and phone previews are separate so viewing the work list does not load the full prototype.

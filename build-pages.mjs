@@ -39,6 +39,7 @@ function metadata(page){
 <meta name="robots" content="max-image-preview:large">
 <meta name="theme-color" content="#030409">
 <link rel="canonical" href="${url}">
+<link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
 <meta property="og:site_name" content="${owner}">
 <meta property="og:type" content="${home?'website':'article'}">
 <meta property="og:url" content="${url}">
@@ -84,7 +85,6 @@ function projectPage(id,position){
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 ${metadata(s)}
-<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="projects.css">
@@ -140,6 +140,16 @@ writeFileSync('public/favicon.svg',`<svg xmlns="http://www.w3.org/2000/svg" widt
 ${mark.replace('<svg ','<svg x="10" y="26" width="76" height="44" ')}
 </svg>
 `)
+// Commit the PNG so production builds don't need to launch a browser.
+if(process.argv.includes('--render-icon')){
+ const {default:open}=await import('./browser.mjs')
+ const browser=await open()
+ try{
+  const page=await browser.newPage({deviceScaleFactor:1})
+  await page.goto(new URL('./public/favicon.svg',import.meta.url).href)
+  await page.locator(':root').screenshot({path:'public/favicon.png',omitBackground:true})
+ }finally{await browser.close()}
+}
 const pages=[homepage,...order.map(id=>studies[id])]
 writeFileSync('public/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
