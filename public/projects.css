@@ -53,13 +53,13 @@
 .study .copy h3{font-size:clamp(24px,2vw,42px);margin-top:1.6em}
 .study video{width:100%;border-radius:10px}
 .study .next-project{display:flex;justify-content:space-between;padding:34px 0 0;margin-top:54px;border-top:1px solid var(--line)}
-.next-project button{display:flex;gap:12px;align-items:center;font-size:clamp(14px,1.6vw,27px)}
-.next-project button:hover{color:var(--accent)}
+.next-project a{display:flex;gap:12px;align-items:center;font-size:clamp(14px,1.6vw,27px)}
+.next-project a:hover{color:var(--accent)}
 .study .shot-preview img{max-height:73svh}
 .study .shot-preview{background:var(--panel)}
 .study #demo>.cta{margin:30px 0}
 .study .concept-cover{margin-top:38px;max-height:64vh;object-fit:contain;width:100%;border-radius:14px}
-@media(max-width:490px){.next-project button{gap:5px}.study .next-project{gap:15px}.study .panel{padding-bottom:46px}}
+@media(max-width:490px){.next-project a{gap:5px}.study .next-project{gap:15px}.study .panel{padding-bottom:46px}}
 /* Project covers and in-browser presentation */
 .project-card{min-width:0}
 .project,.caption{width:100%;text-align:left}

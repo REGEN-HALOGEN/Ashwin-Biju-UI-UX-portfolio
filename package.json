@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "esbuild main.js --bundle --minify --legal-comments=inline --target=es2020 --outfile=public/site.js && esbuild cosmos.js --bundle --minify --legal-comments=inline --target=es2020 --global-name=Cosmos --outfile=public/cosmos.js && esbuild prototypes/orbit.js --bundle --minify --target=es2020 --global-name=Orbit --outfile=public/orbit.js",
+    "build": "node build-pages.mjs && esbuild study.js --bundle --minify --target=es2020 --outfile=public/study.js && esbuild main.js --bundle --minify --legal-comments=inline --target=es2020 --outfile=public/site.js && esbuild cosmos.js --bundle --minify --legal-comments=inline --target=es2020 --global-name=Cosmos --outfile=public/cosmos.js && esbuild prototypes/orbit.js --bundle --minify --target=es2020 --global-name=Orbit --outfile=public/orbit.js",
     "test": "node qa.mjs"
   },
   "keywords": [],

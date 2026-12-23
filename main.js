@@ -1,3 +1,4 @@
+import {order,studies,story} from './studies.mjs'
 import {initScenes} from './scenes.js'
 import {play, openViewer, caseDemo} from './projects.js'
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
@@ -113,20 +114,9 @@ reduced.onchange=()=>{
  setStill(reduced.matches||paused)
 }
 const dialog=$('#case'),area=$('#case-body')
-const caseNames=['Orbit','Kesarā','Z AXIS','Catalyst Creative']
-const copy=[
-['UI/UX concept · Personal finance','A balance on its own can hide a month of heavy spending. I wanted someone to be able to move from “How much do I have?” to “Where did it go?” without leaving the dashboard.',
-'<h3>One overview, two levels of detail</h3><p>I paired income and spending in the same chart. The budget shows what’s left in rupees as well as a percentage. Category labels make the chart readable without relying on colour alone.</p><h3>From a category to a purchase</h3><p>The transactions view puts merchant search next to account and category filters. You can open an individual purchase or adjust the monthly budget and see how much is left.</p>'],
-['Figma · Responsive e-commerce','How do you choose a fragrance without smelling it? I designed Kesarā, an Indian perfumery concept, around two ways to shop. You can go straight to a perfume or follow a scent finder built around familiar memories.',
-'<h3>From a memory to a scent</h3><p>Start with a garden in bloom or the earth after rain. A second choice narrows the suggestion. A soft, dewy garden leads to Gulab, while a richer floral choice leads to Mogra. You can go back and change your first answer.</p><h3>From discovery to checkout</h3><p>Compare the four fragrances, save a favourite or try the discovery set. The prototype carries your selection through the bag, delivery details and order review. Use the sample details to try checkout. No order is placed.</p><h3>Desktop and mobile</h3><p>The wide layout pairs the fragrance story with a landscape photograph. On a phone, the portrait crop keeps the bottle and the shopping actions together.</p>'],
-['Front-end development · Nov 2025 – Jan 2026','I built a responsive website for Z AXIS Pharmachine, connecting its product catalogue, company information and sales enquiries across more than ten pages.',
-'<h3>One system across 10+ pages</h3><p>I built over 20 reusable components using Next.js, React, TypeScript and Tailwind CSS. I used GSAP and Framer Motion for page interactions and connected three enquiry forms to SMTP.</p><h3>Making product pages discoverable</h3><p>I implemented server-side rendering, page metadata, JSON-LD, Open Graph, a sitemap and robots.txt. Automated builds on Vercel handled deployment.</p>'] ,
-['Front-end development · Agency website','I built the website for Catalyst Creative Agency. Founders can explore the agency’s approach to social media, compare services and book a strategy call.',
-'<h3>Two ways into the site</h3><p>Someone ready to talk can book a call from the opening screen. For a founder still weighing their options, the navigation follows the page from the agency’s approach to its services, work and case studies.</p><h3>Drag to sharpen</h3><p>The interaction shows what a clear message does for a brand. Moving the divider trades a wall of competing words for one focused beam of light.</p><video controls muted loop playsinline preload="none" poster="catalyst/insight.webp" aria-label="Silent demonstration of the Drag to Sharpen interaction" src="catalyst/sharpen.webm"></video><h3>Making room on a phone</h3><p>On smaller screens the headline wraps and the introduction moves above the calls to action. The compact navigation stays within thumb reach at the bottom.</p>']
-]
-const order=[3,2,0,1]
-const slugs=['orbit','kesara','z-axis','catalyst']
-const originalTitle=document.title
+const canonical=$('link[rel=canonical]'),description=$('meta[name=description]')
+const original={title:document.title,url:canonical.href,summary:description.content}
+const local=location.protocol==='file:'
 const showcase=matchMedia('(min-width:901px) and (min-height:641px)')
 const directory=all('[data-index]')
 let active=0,visibleProjects=[0,1,2,3]
@@ -176,39 +166,47 @@ function syncWork(fraction){
 const space=initScenes(still,sections,updateNavigation,syncWork)
 setStill(still)
 function openCase(id){
- const [type,lead,description]=copy[id]
+ const study=studies[id]
+ const {type,lead,name}=study
  const position=order.indexOf(id)
  const prev=order[(position+3)%4], next=order[(position+1)%4]
  dialog.classList.add('study')
- document.title=caseNames[id]+' — Ashwin Biju'
+ document.title=study.title
+ canonical.href=new URL(study.file,original.url)
+ description.content=study.summary
  area.innerHTML=`<div class="demoLabel">0${position+1} / ${type}</div>
- <h2 id="case-title">${caseNames[id]}<span>.</span></h2>
- <p class="lead">${lead}</p><div id="demo"></div><div class="copy">${description}</div>
+ <h2 id="case-title">${name}<span>.</span></h2>
+ <p class="lead">${lead}</p><div id="demo"></div><div class="copy">${story(study,'h3')}</div>
  <nav class="next-project" aria-label="More projects">
- <button data-next="${prev}" aria-label="Previous project, ${caseNames[prev]}"><svg class="left"><use href="#arr"/></svg>${caseNames[prev]}</button>
- <button data-next="${next}" aria-label="Next project, ${caseNames[next]}">${caseNames[next]}<svg><use href="#arr"/></svg></button>
+ <a href="${studies[prev].file}" data-next="${prev}" aria-label="Previous project, ${studies[prev].name}"><svg class="left"><use href="#arr"/></svg>${studies[prev].name}</a>
+ <a href="${studies[next].file}" data-next="${next}" aria-label="Next project, ${studies[next].name}">${studies[next].name}<svg><use href="#arr"/></svg></a>
  </nav>`
  const mention=$('#recognition [data-mention="'+id+'"]')
  if(mention)area.querySelector('.copy').prepend(mention.cloneNode(true))
  caseDemo($('#demo'),id)
- all('[data-next]').forEach(b=>b.onclick=()=>navigateCase(+b.dataset.next,true))
+ all('[data-next]').forEach(link=>link.onclick=followStudy)
  if(!dialog.open)dialog.showModal()
  $('.close').focus({preventScroll:true})
  dialog.scrollTop=0
  reveal(area,26,500)
 }
-function navigateCase(id,replace=false){
- const hash='#project/'+slugs[id]
- if(replace)history.replaceState(history.state,'',hash)
+// Preserve standard open-in-new-tab actions and the older shared #project links.
+function followStudy(event){
+ if(event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return
+ event.preventDefault()
+ const {study,next}=event.currentTarget.dataset
+ const id=Number(study??next)
+ const url=local?'#project/'+studies[id].slug:studies[id].file
+ if(next!=null)history.replaceState(history.state,'',url)
  else{
    history.replaceState({...history.state,workOffset:scrollY,preview:active},'')
-   history.pushState({fromPortfolio:true},'',hash)
+   history.pushState({fromPortfolio:true},'',url)
  }
  openCase(id)
 }
 function route(){
  if(location.hash==='#project/forma')history.replaceState(history.state,'','#project/kesara')
- const id=slugs.findIndex(s=>location.hash==='#project/'+s)
+ const id=studies.findIndex(s=>location.hash==='#project/'+s.slug||location.pathname.endsWith('/'+s.file))
  for(const overlay of all('#player[open],#viewer[open]'))overlay.close()
  if(id!==-1){
    if(!history.state?.fromPortfolio){
@@ -231,13 +229,15 @@ function dismiss(){
  if(!dialog.classList.contains('study'))return dialog.close()
  if(history.state?.fromPortfolio)history.back()
  else{
-   history.replaceState(null,'','#work')
+   history.replaceState(null,'',local?'#work':'./#work')
    dialog.close()
  }
 }
 dialog.oncancel=e=>{e.preventDefault();dismiss()}
 dialog.onclose=()=>{
- document.title=originalTitle
+ document.title=original.title
+ canonical.href=original.url
+ description.content=original.summary
  area.querySelector('video')?.pause()
  dialog.classList.remove('study')
 }
@@ -250,7 +250,7 @@ all('.project').forEach(button=>{
  button.dataset.pointer=id>=2?'View':'Play'
  button.onclick=()=>id>=2?openViewer(id):play(id)
 })
-all('[data-study]').forEach(button=>button.onclick=()=>navigateCase(+button.dataset.study))
+all('[data-study]').forEach(link=>link.onclick=followStudy)
 $('.close').onclick=dismiss
 dialog.onclick=e=>{if(e.target===dialog)dismiss()}
 route()
@@ -324,10 +324,6 @@ choices.forEach((tab,i)=>{
    chooseService(index)
  }
 })
-for(const link of all('#faq a[href^="#project/"]'))link.onclick=e=>{
- e.preventDefault()
- navigateCase(slugs.indexOf(link.hash.slice(9)))
-}
 const localTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})
 $('#privacy').onclick=()=>{
  area.innerHTML='<div class="demoLabel">Site information</div><h2 id="case-title">Privacy<span>.</span></h2><div class="copy"><h3>Motion preference</h3><p>This site stores your choice to pause motion in this browser.</p><h3>Interactive demos</h3><p>Orbit and Kesarā run in your browser. Use the sample details when trying checkout. The prototype does not submit orders or process payments.</p><h3>External links</h3><p>Project and social links take you to other sites. The contact link opens your email app, where you can review your message before sending.</p></div>'

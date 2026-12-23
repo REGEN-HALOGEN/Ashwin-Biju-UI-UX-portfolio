@@ -40,7 +40,7 @@ As a design lead, I want to try a complete task in a prototype and see how the i
 | Visitor’s question | Screen and action | Why I designed it this way |
 | --- | --- | --- |
 | What does Ashwin do? | Read the role on the homepage and choose **Work**. | The visitor can reach the projects without scrolling through the opening animation. |
-| Has he built a site like mine? | Browse **Selected work**. [Catalyst Creative](https://ashwin-biju-portfolio.vercel.app/#project/catalyst) and [Z AXIS](https://ashwin-biju-portfolio.vercel.app/#project/z-axis) appear first. | Leading with two live websites makes it easy to distinguish client work from UI/UX concepts. |
+| Has he built a site like mine? | Browse **Selected work**. [Catalyst Creative](https://ashwin-biju-portfolio.vercel.app/catalyst-creative.html) and [Z AXIS](https://ashwin-biju-portfolio.vercel.app/z-axis-pharmachine.html) appear first. | Leading with two live websites makes it easy to distinguish client work from UI/UX concepts. |
 | How does it work on a phone? | Open **View gallery** on Catalyst. The phone layout appears first on small screens. | Visitors can inspect the view most relevant to their device immediately. |
 | What did he contribute? | Open **Case study**, watch the *Drag to Sharpen* demonstration and choose **Visit live site**. | The explanation, recording and working site let visitors connect a design decision to its implementation. |
 | How do I get in touch? | Close the case study and choose **Let’s talk**. | Visitors can open an email draft, copy the address or connect on LinkedIn. |
@@ -48,7 +48,7 @@ As a design lead, I want to try a complete task in a prototype and see how the i
 ### Two shorter paths
 
 - **Hiring review** — Open **Résumé** to view or download the one-page CV, or choose **Full background** to check experience and education. Each case study has a direct link a recruiter can share with a colleague.
-- **Interaction review** — In [Kesarā](https://ashwin-biju-portfolio.vercel.app/#project/kesara), try the scent finder, explore a recommendation and place a demo order. In [Orbit](https://ashwin-biju-portfolio.vercel.app/#project/orbit), edit a monthly budget and check how much remains. Both demos run locally with sample data.
+- **Interaction review** — In [Kesarā](https://ashwin-biju-portfolio.vercel.app/kesara-perfumery.html), try the scent finder, explore a recommendation and place a demo order. In [Orbit](https://ashwin-biju-portfolio.vercel.app/orbit-finance-dashboard.html), edit a monthly budget and check how much remains. Both demos run locally with sample data.
 
 ### From services to evidence
 
@@ -80,8 +80,11 @@ On desktop, scroll through the projects or focus the index and use the up and do
 
 Open public/index.html in a modern browser or serve the public folder with a static web server. Vercel builds the site with `npm run build` and publishes only the public directory.
 
-Run `npm ci` once, then `npm run build` after JavaScript changes. The build produces public/site.js, public/cosmos.js and public/orbit.js. Edit markup and CSS directly in public/. Run `npm test` for Chromium checks or `node qa.mjs https://your-host.example/` against a hosted copy. Set CHROME_PATH if the installed browser is outside the locations checked in browser.mjs.
+Run `npm ci` once, then `npm run build` after changing the homepage, case studies or scripts. The build produces public/site.js, public/cosmos.js, public/orbit.js and public/study.js. Run `npm test` for Chromium checks or `node qa.mjs https://your-host.example/` against a hosted copy. Set CHROME_PATH if the installed browser is outside the locations checked in browser.mjs.
 
+- Edit homepage content in public/index.html outside the generated metadata block. Edit the case studies in studies.mjs. Each study has a standalone HTML page and can open from the homepage without losing your scroll position. Older `#project/` links still work.
+- build-pages.mjs generates the homepage metadata, the four standalone pages, favicon.svg, robots.txt and [sitemap.xml](https://ashwin-biju-portfolio.vercel.app/sitemap.xml). It uses the production domain for canonical URLs and social previews. If the domain changes, update the base URL and the expected domain in qa-search.mjs.
+- qa-search.mjs checks that the published pages have unique titles, resolve from the sitemap and work with JavaScript turned off. It also tests the interactive controls on direct visits.
 - main.js handles navigation, the project index, Web Animations, scroll-driven previews, case study history, résumé, clipboard and audio.
 - projects.js contains the gallery metadata and player. The Orbit concept lives in prototypes/orbit.js. Its script and stylesheet load on first use. The Kesarā export loads on demand in a sandboxed frame from public/kesara/index.html. Its desktop and phone previews are separate so viewing the work list does not load the full prototype.
 - scenes.js maps native scrolling to the camera once per animation frame. On touch screens the canvas keeps its full resolution during swipes and uses the large viewport height so moving browser controls only shift the finished layer.

@@ -10,7 +10,7 @@ h2{font-weight:580;letter-spacing:-.055em}
 #screen iframe{display:block;width:100%;height:100%;border:none;background:#fcf8ef}
 [hidden]{display:none!important}
 .work-index h2{margin:.28em 0 .31em;font-size:min(4.86vw,8.5vh)}
-.filters,.cv-links,.cv-links a,.prototype-actions,.prototype-actions a,.cv-row,.service-text button{display:flex;align-items:center}
+.filters,.cv-links,.cv-links a,.prototype-actions,.prototype-actions a,.cv-row,.service-text a{display:flex;align-items:center}
 .filters{gap:6px;margin-bottom:clamp(15px,2.6vh,30px)}
 .filters button{font-size:clamp(13px,1vw,18px);padding:.55em 1.1em;border:1px solid #ffffff40;border-radius:22px;color:var(--soft);background:#0709158c}
 .filters button:hover{border-color:var(--accent)}
@@ -68,14 +68,14 @@ h2{font-weight:580;letter-spacing:-.055em}
 .service-text h3{margin-top:clamp(12px,1.35vw,26px)}
 .service-text p,.process p{color:var(--muted);margin-top:.78em;max-width:49ch;text-wrap:pretty}
 .service-text p{flex-grow:1;font-size:clamp(16px,1.27vw,24px)}
-.service-text button{
+.service-text a{
  color:var(--accent);gap:.6em;margin-top:.9em;min-height:44px;padding-block:.45em;
  font-size:clamp(16px,1.14vw,22px);font-weight:560;letter-spacing:-.018em;
  border-bottom:1px solid #a4d8ff70
 }
-.service-text button svg{width:1.05em;height:1.05em;transition:translate .25s}
-.service-text button:hover{color:white;border-color:currentColor}
-.service-text button:hover svg{translate:2px -2px}
+.service-text a svg{width:1.05em;height:1.05em;transition:translate .25s}
+.service-text a:hover{color:white;border-color:currentColor}
+.service-text a:hover svg{translate:2px -2px}
 .process{margin-top:clamp(60px,7vw,140px)}
 .process ol{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:32px 0 0;counter-reset:steps}
 .process li{position:relative;padding:0 2vw 0 0}
@@ -120,7 +120,7 @@ h2{font-weight:580;letter-spacing:-.055em}
  .service-text img{height:auto;max-height:250px;margin:0;aspect-ratio:2}
  .service-text h3{font-size:clamp(24px,6.45vw,30px);margin-top:18px}
  .service-text p{margin-top:.6em}
- .service-text button{margin-top:.6em}
+ .service-text a{margin-top:.6em}
  .process ol{grid-template-columns:1fr;gap:0;margin-top:24px}
  .process li{padding:4px 0 26px 54px}
  .process li:last-child{padding-bottom:0}

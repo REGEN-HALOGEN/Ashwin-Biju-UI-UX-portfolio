@@ -1,4 +1,5 @@
 import open from './browser.mjs'
+import {checkSearch} from './qa-search.mjs'
 import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
@@ -89,7 +90,8 @@ for(const width of [390,1440]){
  await click('[data-study="3"]')
  await has('#case .mention',/Vedant Bhat/)
  assert.match(await $('#case .mention a').getAttribute('href'),/7497608405784629248/)
- assert(p.url().endsWith('#project/catalyst'))
+ assert(p.url().endsWith(p.url().startsWith('file:')?'#project/catalyst':'/catalyst-creative.html'))
+ assert((await $('link[rel=canonical]').getAttribute('href')).endsWith('/catalyst-creative.html'))
  await $('#case video').evaluate(v=>v.play())
  await click('[data-next="2"]')
  await has('#case-title',/Z AXIS/)
@@ -201,7 +203,7 @@ for(const width of [390,1440]){
    await click('#tab-'+key)
    assert.equal(await $('.offers [aria-selected=true]').getAttribute('aria-controls'),'service-'+key)
    assert.equal(await $(activePanel+' h3').innerText(),title)
-   assert.equal(await $(activePanel+' button').getAttribute('data-study'),study)
+   assert.equal(await $(activePanel+' a').getAttribute('data-study'),study)
    const art=$(activePanel+' img')
    await art.evaluate(img=>img.decode())
    assert.equal(await art.getAttribute('src'),'services.svg#'+key)
@@ -218,9 +220,9 @@ for(const width of [390,1440]){
 console.log('All six service illustrations, project links, layout stability and arrow keys OK')
 await click('.offers button:nth-child(4)')
 await has(activePanel+' h3',/E-commerce/)
-await click(activePanel+' button')
+await click(activePanel+' a')
 await has('#case-title',/Kesarā/)
-assert(p.url().endsWith('#project/kesara'))
+assert(p.url().endsWith(p.url().startsWith('file:')?'#project/kesara':'/kesara-perfumery.html'))
 await escape()
 await $('#case').waitFor({state:'hidden'})
 for(const el of await $('summary').all())await el.click()
@@ -413,4 +415,5 @@ await phone.close()
 console.log('Mobile camera stops, stable rendering resolution and rotation OK')
 assert.deepEqual(errors,[])
 console.log('Forward and reverse scroll, still scenes, WebGL fallback, sound, keyboard, navigation, persistence and console OK')
+await checkSearch(b,process.argv[2])
 }finally{if(errors.length)console.log(errors);await b.close()}
